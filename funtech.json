@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -24,14 +24,53 @@
   "mood": "calm",
   "minPlayers": 1,
   "maxPlayers": 1,
-  "modes": ["solo", "offline"],
-  "devices": ["mobile", "tablet", "desktop"],
+  "modes": [
+    "solo",
+    "offline"
+  ],
+  "devices": [
+    "mobile",
+    "tablet",
+    "desktop"
+  ],
   "durationMin": 5,
   "culturalCode": "Весь интерфейс и озвучка заданий на казахском, русском и английском; казахский выбирается сам, если устройство на казахском. Ребёнок учит цвета, размеры и счёт на родном языке.",
   "rightsConfirmed": true,
-  "permissions": ["audio"],
+  "permissions": [
+    "audio"
+  ],
   "supportsProgress": true,
   "supportsOffline": true,
   "sdkVersion": 1,
-  "cover": "img/car_red.webp"
+  "cover": "img/car_red.webp",
+  "assets": [
+    "img/bus_blue.webp",
+    "img/bus_green.webp",
+    "img/bus_orange.webp",
+    "img/bus_purple.webp",
+    "img/bus_red.webp",
+    "img/bus_shadow.webp",
+    "img/bus_yellow.webp",
+    "img/car_blue.webp",
+    "img/car_green.webp",
+    "img/car_orange.webp",
+    "img/car_purple.webp",
+    "img/car_red.webp",
+    "img/car_shadow.webp",
+    "img/car_yellow.webp",
+    "img/tractor_blue.webp",
+    "img/tractor_green.webp",
+    "img/tractor_orange.webp",
+    "img/tractor_purple.webp",
+    "img/tractor_red.webp",
+    "img/tractor_shadow.webp",
+    "img/tractor_yellow.webp",
+    "img/truck_blue.webp",
+    "img/truck_green.webp",
+    "img/truck_orange.webp",
+    "img/truck_purple.webp",
+    "img/truck_red.webp",
+    "img/truck_shadow.webp",
+    "img/truck_yellow.webp"
+  ]
 }
