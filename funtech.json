@@ -1,22 +1,22 @@
 {
   "id": "clever-cars",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "entry": "index.html",
   "i18n": {
     "kk": {
       "title": "Ақылды көліктер",
-      "description": "3 жастан асқан балаларға арналған көліктермен логикалық ойын: түстер, көлеңкелер, өлшемдер, қатарлар және артығын табу. Тапсырмалар дауыспен оқылады.",
-      "rules": "Бес ойынның бірін таңда, тапсырманы тыңда да, дұрыс суретті бас. Әр ойында 5 тапсырма бар, өткен ойын үшін жұлдыз жанады."
+      "description": "3–6 жастағы балаларға арналған көліктермен логикалық ойын: 7 шағын ойын (түстер, көлеңкелер, өлшемдер, қатарлар, артығын табу, санау және жұбын табу), деңгейлері шексіз. Әр деңгей үшін гаражға жаңа көлік, жұлдыздар мен медальдар. Тапсырмалар дауыспен оқылады.",
+      "rules": "Ойынды және картадан деңгейді таңда, тапсырманы тыңда да, дұрыс суретті бас. 5 тапсырманы орында, жұлдыз ал, жаңа көлігі бар сыйлықты аш та, келесі деңгейге өт."
     },
     "ru": {
       "title": "Машинки-умники",
-      "description": "Логическая игра с машинками для детей от 3 лет: цвета, тени, размеры, ряды и «кто лишний». Задания читаются вслух.",
-      "rules": "Выбери одну из пяти игр, послушай задание и нажми на правильную картинку. В каждой игре 5 заданий, за пройденную игру загорается звёздочка."
+      "description": "Логическая игра с машинками для детей 3–6 лет: 7 мини-игр (цвета, тени, размеры, ряды, «кто лишний», счёт и «найди пару») с бесконечными уровнями. За каждый уровень — новая машинка в гараж, звёзды и медали. Задания читаются вслух.",
+      "rules": "Выбери игру и уровень на карте, послушай задание и нажми на правильную картинку. Пройди 5 заданий, получи звёзды, открой подарок с новой машинкой и иди на следующий уровень."
     },
     "en": {
       "title": "Clever Cars",
-      "description": "A logic game with cars for kids aged 3 and up: colours, shadows, sizes, patterns and odd one out. Tasks are read aloud.",
-      "rules": "Pick one of five games, listen to the task and tap the right picture. Each game has 5 tasks, and a star lights up for every game you finish."
+      "description": "A logic game with cars for kids aged 3 to 6: 7 mini-games (colours, shadows, sizes, patterns, odd one out, counting and find the pair) with endless levels. Every level wins a new car for the garage, stars and medals. Tasks are read aloud.",
+      "rules": "Pick a game and a level on the map, listen to the task and tap the right picture. Finish 5 tasks, earn stars, open the present with a new car and drive on to the next level."
     }
   },
   "ageRating": 0,
@@ -33,7 +33,7 @@
     "tablet",
     "desktop"
   ],
-  "durationMin": 5,
+  "durationMin": 15,
   "culturalCode": "Весь интерфейс и озвучка заданий на казахском, русском и английском; казахский выбирается сам, если устройство на казахском. Ребёнок учит цвета, размеры и счёт на родном языке.",
   "rightsConfirmed": true,
   "permissions": [
@@ -72,6 +72,25 @@
     "img/truck_purple.webp",
     "img/truck_red.webp",
     "img/truck_shadow.webp",
-    "img/truck_yellow.webp"
+    "img/truck_yellow.webp",
+    "voice/CREDITS.txt",
+    "voice/index.json",
+    "voice/kk/053bf929b2a9.mp3",
+    "voice/kk/29136cb75f05.mp3",
+    "voice/kk/29a4f40e1e0b.mp3",
+    "voice/kk/2f141315bfd1.mp3",
+    "voice/kk/30ed68d62bda.mp3",
+    "voice/kk/37098f1ecdb7.mp3",
+    "voice/kk/60cf958f2af3.mp3",
+    "voice/kk/6292ef9e497d.mp3",
+    "voice/kk/67758840e77b.mp3",
+    "voice/kk/7b4dbc75d533.mp3",
+    "voice/kk/99215be3bbb5.mp3",
+    "voice/kk/b6d8b9b1a676.mp3",
+    "voice/kk/c7ebf344e092.mp3",
+    "voice/kk/d5bce3bf5774.mp3",
+    "voice/kk/e0020fea9758.mp3",
+    "voice/kk/edb53b2bdbd6.mp3",
+    "voice/kk/f2e01e437528.mp3"
   ]
 }

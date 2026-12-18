@@ -1,0 +1,5 @@
+The voice of the game: recorded speech, generated once from the game's own phrases.
+
+Қазақша: generated with Piper (voice kk_KZ-issai-high, speaker ISSAI_KazakhTTS2_M2). The voice is trained on the
+  KazakhTTS2 corpus of ISSAI, the Institute of Smart Systems and Artificial Intelligence, Nazarbayev University
+  (https://issai.nu.edu.kz), licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
