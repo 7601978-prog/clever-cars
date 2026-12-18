@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -42,8 +42,9 @@
   "supportsProgress": true,
   "supportsOffline": true,
   "sdkVersion": 1,
-  "cover": "img/car_red.webp",
+  "cover": "cover.webp",
   "assets": [
+    "cover.webp",
     "img/bus_blue.webp",
     "img/bus_green.webp",
     "img/bus_orange.webp",
