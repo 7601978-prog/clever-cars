@@ -290,30 +290,56 @@ function tone(freqs,type='triangle',dur=.14,gap=.1){
 const sYes=()=>tone([523,659,784,1047]);
 const sNo=()=>tone([220,180],'sine',.22,.16);
 const sVroom=()=>{if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(220,t+.6);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.85)}catch(e){}};
-/* Recorded voice. voice/index.json lists the recorded languages, {clips:{kk:{"a line":"file"}}}; the files are
-   voice/<language>/<file>.mp3. A language that is not recorded, or a line without a recording, is read by the device's voice. */
-let VO=null,voN=0,voSrc=null;const voRaw={},voDec={};
-fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{VO=j&&j.clips||{};voWarm()}).catch(()=>{VO={}});
-function voFile(k){return voRaw[k]=voRaw[k]||fetch('voice/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete voRaw[k];throw e})}
-function voWarm(){const p=VO&&VO[lang];if(p)for(const x in p)voFile(lang+'/'+p[x]).catch(()=>{})}
-function voStop(){voN++;try{voSrc&&voSrc.stop()}catch(e){}voSrc=null}
-function voPlay(k,txt){
-  const n=++voN;
+/* Recorded voice. voice/index.json: {v:2,packs:{kk:{files:["kk.a.<hash>.mp3","kk.b.<hash>.mp3"],clips:{"key":[file,offset,length]}}}}.
+   A pack file is the clips of one language written one after another: the first file holds what the first minutes need
+   (tasks, praise, the first levels), the second the rest. A spoken line is cut into sentences and matched to the clips,
+   the longest run first, so "Гаражи. Уровень 3. Поехали!" plays three clips in a row. A language without a pack, or a line
+   with no recorded part, is read by the device's voice; an unrecorded part of a line (level 31) is skipped.
+   tools/voice-lines.mjs lists what has to be recorded; it reads voCut from this file. */
+const voCut=txt=>(String(txt).match(/[^.!?…]+[.!?…]*/g)||[]).map(s=>s.replace(/[.!?…\s]+$/,'').trim()).filter(Boolean);
+let VO=null,voN=0,voSrc=[];const voRaw={},voDec=new Map();
+fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{VO=j&&j.packs||{};voWarm()}).catch(()=>{VO={}});
+function voFile(L,f){const P=VO[L],k=P&&P.files[f];if(!k)return Promise.reject(0);
+  return voRaw[k]=voRaw[k]||fetch('voice/'+k).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete voRaw[k];throw e})}
+function voWarm(){const L=lang,P=VO&&VO[L];if(P)P.files.reduce((q,_,f)=>q.then(()=>voFile(L,f)),Promise.resolve()).catch(()=>{})}
+function voStop(){voN++;for(const s of voSrc)try{s.stop()}catch(e){}voSrc=[]}
+/* Home silences the voice: a line of three clips would go on over the home screen */
+addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#home'))voStop()},true);
+function voMatch(txt){
+  const P=VO&&VO[lang];if(!P)return null;
+  const s=voCut(txt),out=[];
+  for(let i=0;i<s.length;){let j=s.length,c;for(;j>i;j--)if(c=P.clips[s.slice(i,j).join('|')])break;if(j>i){out.push(c);i=j}else i++}
+  return out.length?out:null;
+}
+function voBuf(L,c,a){
+  const k=L+c;let p=voDec.get(k);
+  if(p){voDec.delete(k);voDec.set(k,p);return p}
+  p=voFile(L,c[0]).then(b=>new Promise((ok,no)=>a.decodeAudioData(b.slice(c[1],c[1]+c[2]),ok,no)));
+  voDec.set(k,p);p.catch(()=>voDec.delete(k));
+  if(voDec.size>48)voDec.delete(voDec.keys().next().value);
+  return p;
+}
+function voPlay(cl,txt){
+  const n=++voN,t0=Date.now(),L=lang;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){return false}
   const a=ac;
   try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}
-  (voDec[k]=voDec[k]||voFile(k).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).catch(e=>{delete voDec[k];delete voRaw[k];throw e}))
-  .then(buf=>{
-    const t0=Date.now(),go=()=>{if(n!==voN||!sound||Date.now()-t0>2500)return;try{const s=a.createBufferSource();s.buffer=buf;s.connect(a.destination);s.start();voSrc=s}catch(e){}};
+  Promise.all(cl.map(c=>voBuf(L,c,a).catch(()=>null))).then(bufs=>{
+    bufs=bufs.filter(Boolean);
+    if(n!==voN)return;
+    if(!bufs.length){speak(txt);return}
+    /* a line that waited too long for its file or for the sound to wake up is out of place by now */
+    const go=()=>{if(n!==voN||!sound||Date.now()-t0>6000)return;let t=a.currentTime+.03;
+      for(const b of bufs)try{const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(t);voSrc.push(s);t+=b.duration+.12}catch(e){}};
     if(a.state==='running')go();else if(a.resume)a.resume().then(go,()=>{});
-  },()=>{if(n===voN)speak(txt)});
+  });
   return true;
 }
 function say(txt){
   if(!sound)return;
   voStop();
-  const id=VO&&VO[lang]&&VO[lang][txt];
-  if(id&&voPlay(lang+'/'+id,txt))return;
+  const cl=voMatch(txt);
+  if(cl&&voPlay(cl,txt))return;
   speak(txt);
 }
 function speak(txt){

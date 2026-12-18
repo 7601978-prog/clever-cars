@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -75,22 +75,7 @@
     "img/truck_yellow.webp",
     "voice/CREDITS.txt",
     "voice/index.json",
-    "voice/kk/053bf929b2a9.mp3",
-    "voice/kk/29136cb75f05.mp3",
-    "voice/kk/29a4f40e1e0b.mp3",
-    "voice/kk/2f141315bfd1.mp3",
-    "voice/kk/30ed68d62bda.mp3",
-    "voice/kk/37098f1ecdb7.mp3",
-    "voice/kk/60cf958f2af3.mp3",
-    "voice/kk/6292ef9e497d.mp3",
-    "voice/kk/67758840e77b.mp3",
-    "voice/kk/7b4dbc75d533.mp3",
-    "voice/kk/99215be3bbb5.mp3",
-    "voice/kk/b6d8b9b1a676.mp3",
-    "voice/kk/c7ebf344e092.mp3",
-    "voice/kk/d5bce3bf5774.mp3",
-    "voice/kk/e0020fea9758.mp3",
-    "voice/kk/edb53b2bdbd6.mp3",
-    "voice/kk/f2e01e437528.mp3"
+    "voice/kk.a.bc08ba7f3e.mp3",
+    "voice/kk.b.723d18584d.mp3"
   ]
 }
