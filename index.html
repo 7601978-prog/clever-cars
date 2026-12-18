@@ -309,8 +309,17 @@ const sVroom=()=>{if(!sound)return;try{ac=ac||new (window.AudioContext||window.w
 const voCut=txt=>(String(txt).match(/[^.!?…]+[.!?…]*/g)||[]).map(s=>s.replace(/[.!?…\s]+$/,'').trim()).filter(Boolean);
 let VO=null,voN=0,voSrc=[];const voRaw={},voDec=new Map();
 fetch('voice/index.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{VO=j&&j.packs||{};voWarm()}).catch(()=>{VO={}});
+/* A host may put an ID3 tag in front of a pack file (a Claude artifact adds content credentials, 5.8 KB): the clip
+   offsets count from the first sound frame, so with the tag left in every phrase would be cut a second too early */
+function voBare(b){
+  for(;;){const u=new Uint8Array(b,0,Math.min(10,b.byteLength));
+    if(u.length<10||u[0]!==73||u[1]!==68||u[2]!==51)return b;
+    const n=10+((u[6]&127)<<21|(u[7]&127)<<14|(u[8]&127)<<7|u[9]&127)+(u[5]&16?10:0);
+    if(n>=b.byteLength)return b;
+    b=b.slice(n)}
+}
 function voFile(L,f){const P=VO[L],k=P&&P.files[f];if(!k)return Promise.reject(0);
-  return voRaw[k]=voRaw[k]||fetch('voice/'+k).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{delete voRaw[k];throw e})}
+  return voRaw[k]=voRaw[k]||fetch('voice/'+k).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(voBare).catch(e=>{delete voRaw[k];throw e})}
 function voWarm(){const L=lang,P=VO&&VO[L];if(P)P.files.reduce((q,_,f)=>q.then(()=>voFile(L,f)),Promise.resolve()).catch(()=>{})}
 function voStop(){voN++;for(const s of voSrc)try{s.stop()}catch(e){}voSrc=[]}
 /* Home silences the voice: a line of three clips would go on over the home screen */
