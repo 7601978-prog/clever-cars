@@ -8,10 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
+/* Colours without light-dark(): TV browsers before 2026 (Chromium < 123) would drop every colour written with it. */
 :root{color-scheme:light dark;
---bg:light-dark(#ffd23f,#1b2350);--ink:light-dark(#1d2b5c,#fff7e0);
---card:light-dark(#fff8e6,#27306a);--sky:light-dark(#9fdcff,#2f3c86);
---road:light-dark(#4a4f5c,#141833);--accent:#ef3b2d;--ok:#22a85a;--line:light-dark(#1d2b5c,#fff7e0)}
+--bg:#ffd23f;--ink:#1d2b5c;--card:#fff8e6;--sky:#9fdcff;--road:#4a4f5c;--accent:#ef3b2d;--ok:#22a85a;--line:#1d2b5c}
+:root[data-theme=dark]{--bg:#1b2350;--ink:#fff7e0;--card:#27306a;--sky:#2f3c86;--road:#141833;--line:#fff7e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b2350;--ink:#fff7e0;--card:#27306a;--sky:#2f3c86;--road:#141833;--line:#fff7e0}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -181,7 +182,7 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 .stop .st{display:flex;gap:1px;height:16px}.stop .st span{width:16px}
 .tile.ach{background:#fff1c9}
 :root[data-theme=dark] .tile.ach{background:#3b356a}
-@media(prefers-color-scheme:dark){.tile.ach{background:#3b356a}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tile.ach{background:#3b356a}}
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
 .achc{background:var(--card);border-radius:22px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .achc .medal{width:86px}
@@ -276,6 +277,9 @@ const RAYS=`<svg class="rays" viewBox="-50 -50 100 100" aria-hidden="true">${[..
 /* ---------- sound and voice ---------- */
 let sound=true,ac;
 try{sound=localStorage.getItem('mm-sound')!=='0'}catch(e){}
+/* iPhone (iOS 17+): Web Audio is muted by the side silent switch unless the page asks for "playback". The voice reads every
+   task to a child who may not read yet, so the game must be heard; the game's own sound button still turns it off. */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function tone(freqs,type='triangle',dur=.14,gap=.1){
   if(!sound)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();
@@ -516,6 +520,16 @@ const trackH=()=>{const RN=roundsOf(G),pos=p=>`calc(27px + (100% - 76px) * ${p})
   return `<div class="track" aria-hidden="true"><div class="rd"></div>${[...Array(RN)].map((_,k)=>`<i class="ms${k<R?' got':''}" style="left:${pos((k+1)/RN)}"></i>`).join('')}<div class="flag">${FLAG}</div><div class="me" style="left:${pos(R/RN)}">${vk(carK)}</div></div>`};
 const starRow=(n,cls)=>`<div class="${cls}">${[0,1,2].map(k=>`<div>${star(k<n)}</div>`).join('')}</div>`;
 const app=document.getElementById('app');
+/* TV remote and keyboard. Every screen is redrawn, which drops the focused button, and the next arrow press then lands on
+   Home (on a TV, OK there leaves the game). So after a redraw focus the button that makes sense; only when the player
+   uses keys or a TV remote, so phones and mice never see a focus ring. The last call before the redraw settles wins. */
+let kb=false,kfSel=null;
+addEventListener('keydown',e=>{if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))kb=true},true);
+addEventListener('pointerdown',()=>{kb=false},true);
+function kfocus(sel){if(kfSel===null)setTimeout(()=>{const s=kfSel;kfSel=null;
+  if(!kb&&document.documentElement.getAttribute('data-ft-device')!=='tv')return;
+  const a=document.activeElement;if(a&&a!==document.body&&document.contains(a))return;
+  const el=app.querySelector(s);if(el)el.focus()},0);kfSel=sel}
 const soundBtn=()=>`<button class="ibtn${sound?'':' off'}" id="snd" aria-label="${sound?t().soundOff:t().soundOn}">${ICON.sound}</button>`;
 const homeBtn=()=>`<button class="ibtn" id="home" aria-label="${t().home}">${ICON.home}</button>`;
 const vk=k=>{const [ty,ck]=k.split('_');return veh(ty,C(ck))};
@@ -523,7 +537,7 @@ function stopIdle(){clearTimeout(idle);idle=null}
 function armIdle(){stopIdle();if(screen!=='round'||!cur||cur.memory)return;idle=setTimeout(()=>{if(screen!=='round'||busy)return;say(cur.say);const a=document.getElementById('again');if(a){a.classList.remove('ring');void a.offsetWidth;a.classList.add('ring')}armIdle()},12000)}
 
 function home(){
-  G=null;screen='home';stopIdle();
+  const lg=G?GAMES.indexOf(G):0;G=null;screen='home';stopIdle();
   document.title=t().title;document.documentElement.lang=lang;
   const got=P.garage.length,pct=Math.round(got/ALL.length*100);
   const show=P.garage.slice(-3),aw=P.ach.slice(-2).map(id=>ACH.find(a=>a.id===id));while(aw.length<2)aw.unshift({e:'?',c:'#9aa3b8'});while(show.length<3)show.unshift(null);
@@ -535,6 +549,7 @@ function home(){
    <button class="tile gar" id="garage" aria-label="${t().garage}: ${got} ${t().of} ${ALL.length}"><div class="pic">${show.map(k=>`<div>${k?vk(k):veh('car',0,1)}</div>`).join('')}</div><b>${t().garage}</b><small>${got} / ${ALL.length}${P.gold?` · ★${P.gold}`:''}</small><div class="bar"><i style="width:${pct}%"></i></div></button>
    <button class="tile ach" id="awards" aria-label="${t().awards}: ${P.ach.length} ${t().of} ${ACH.length}"><div class="pic">${aw.map(a=>`<div>${medal(a)}</div>`).join('')}</div><b>${t().awards}</b><small>${P.ach.length} / ${ACH.length}</small><div class="bar"><i style="width:${Math.round(P.ach.length/ACH.length*100)}%"></i></div></button></section>
   <p class="note">${t().note}</p>`;
+  kfocus('.tile[data-g="'+lg+'"]');
 }
 
 function map(gi){
@@ -546,6 +561,7 @@ function map(gi){
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().games[gi][0]}</h2>${soundBtn()}</div>
   <section class="mapbox" aria-label="${t().map}">${rows.map((r,i)=>`<div class="mrow${i?' rev':''}">${r.map(stopH).join('')}</div>`).join('')}</section>
   <div class="playrow"><button class="go" data-lv="${curL}" aria-label="${t().play}: ${t().level} ${curL}">${ICON.play}</button></div>`;
+  kfocus('.go');
   say(t().games[gi][0]+'. '+t().mapSay(curL));
 }
 
@@ -562,6 +578,7 @@ function round(){
   <div class="opts" style="--n:${cols};--m:${mcols}">${cur.opts.map((o,k)=>`<button class="opt${o.cls?' '+o.cls:''}" data-k="${k}" aria-label="${cur.memory?t().card:t().opt} ${k+1}">${o.svg}</button>`).join('')}</div>`;
   say(cur.say);
   if(cur.preview){busy=true;const all=[...document.querySelectorAll('.opt.mem')];setTimeout(()=>{all.forEach(b=>b.classList.add('open'))},400);setTimeout(()=>{all.forEach(b=>b.classList.remove('open'));busy=false},2600)}
+  kfocus('.opt');
   armIdle();
 }
 function confetti(){
@@ -587,6 +604,7 @@ function levelWin(){
   confetti();tone([523,659,784,1047,784,1047],'triangle',.18,.12);
   for(let i=0;i<stars;i++)setTimeout(()=>tone([988+i*260,1319+i*260],'triangle',.16,.07),900+i*350);
   setTimeout(()=>say(t().levelDone(LV)+' '+(prize?t().tapGift:gold?t().allCars:t().goOn)),300);
+  kfocus(prize?'#gift':'#nextlv');
   if(!prize)setTimeout(()=>checkAch({perfect:lvMiss===0}),1800);
   else{const pf=lvMiss===0;winPerfect=pf;setTimeout(()=>{if(screen==='win'&&!toastBusy)checkAch({perfect:pf})},9000)}
 }
@@ -595,7 +613,7 @@ function openGift(b){
   if(b.classList.contains('open')||!winPrize)return;b.classList.remove('shake');b.classList.add('open');tone([392,523,659],'triangle',.12,.06);
   const k=winPrize,[ty,ck]=k.split('_');
   setTimeout(()=>{const ps=document.getElementById('prizeSlot');if(!ps)return;ps.innerHTML=`<div class="prizebox">${RAYS}<div class="veh">${vk(k)}</div></div><p class="sub">${t().newCar}</p>`;
-    confetti();sVroom();tone([523,784,1047,1568],'triangle',.2,.1);say(t().newCar+' '+t().vname(ty,t().col[ck])+'. '+t().goOn);
+    kfocus('#nextlv');confetti();sVroom();tone([523,784,1047,1568],'triangle',.2,.1);say(t().newCar+' '+t().vname(ty,t().col[ck])+'. '+t().goOn);
     setTimeout(()=>checkAch({perfect:winPerfect}),2200)},420);
 }
 function awardsView(){
@@ -603,6 +621,7 @@ function awardsView(){
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().awards}</h2>${soundBtn()}</div>
   <p class="count">${P.ach.length} / ${ACH.length}</p>
   <section class="achgrid">${ACH.map(a=>{const has=P.ach.includes(a.id);return `<button class="achc${has?'':' lock'}" data-ach="${a.id}">${medal(a,has)}<b>${achName(a)}</b><small>${achDesc(a)}</small></button>`}).join('')}</section>`;
+  kfocus('.achc');
   say(t().awards);
 }
 function parade(){
@@ -620,6 +639,7 @@ function garageView(){
   <section class="gargrid">${ALL.map(k=>{const has=P.garage.includes(k),[ty]=k.split('_');return `<button class="slot${has?'':' empty'}" ${has?`data-car="${k}"`:'disabled'} aria-label="${has?t().vname(ty,t().col[k.split('_')[1]]):'?'}">${has?vk(k):veh(ty,0,1)}</button>`}).join('')}</section>
   ${P.gold?`<div class="gold">${[...Array(Math.min(P.gold,30))].map(()=>`<div>${star(1)}</div>`).join('')}</div>`:''}
   <p class="note">${t().garHint}</p>`;
+  kfocus('#parade,.slot:not([disabled])');
   say(t().garage);
 }
 function next(){R++;if(R>=roundsOf(G))levelWin();else round()}
@@ -666,7 +686,7 @@ app.addEventListener('click',e=>{
   if(screen==='round')armIdle();
   if(b.id==='snd'){sound=!sound;try{localStorage.setItem('mm-sound',sound?'1':'0')}catch(x){}if(!sound){voStop();try{speechSynthesis.cancel()}catch(x){}}b.classList.toggle('off',!sound);b.setAttribute('aria-label',sound?t().soundOff:t().soundOn);if(sound)tone([660]);return}
   if(b.id==='home'){try{speechSynthesis.cancel()}catch(x){}home();return}
-  if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem('mm-lang',lang)}catch(x){}voWarm();home();say(t().title);return}
+  if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem('mm-lang',lang)}catch(x){}voWarm();home();kfocus('[data-lang="'+lang+'"]');say(t().title);return}
   if(b.id==='garage'){tone([392,523]);garageView();return}
   if(b.id==='awards'){tone([392,523]);awardsView();return}
   if(b.id==='gift'){openGift(b);return}
