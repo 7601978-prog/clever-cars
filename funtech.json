@@ -1,0 +1,37 @@
+{
+  "id": "clever-cars",
+  "version": "1.0.0",
+  "entry": "index.html",
+  "i18n": {
+    "kk": {
+      "title": "Ақылды көліктер",
+      "description": "3 жастан асқан балаларға арналған көліктермен логикалық ойын: түстер, көлеңкелер, өлшемдер, қатарлар және артығын табу. Тапсырмалар дауыспен оқылады.",
+      "rules": "Бес ойынның бірін таңда, тапсырманы тыңда да, дұрыс суретті бас. Әр ойында 5 тапсырма бар, өткен ойын үшін жұлдыз жанады."
+    },
+    "ru": {
+      "title": "Машинки-умники",
+      "description": "Логическая игра с машинками для детей от 3 лет: цвета, тени, размеры, ряды и «кто лишний». Задания читаются вслух.",
+      "rules": "Выбери одну из пяти игр, послушай задание и нажми на правильную картинку. В каждой игре 5 заданий, за пройденную игру загорается звёздочка."
+    },
+    "en": {
+      "title": "Clever Cars",
+      "description": "A logic game with cars for kids aged 3 and up: colours, shadows, sizes, patterns and odd one out. Tasks are read aloud.",
+      "rules": "Pick one of five games, listen to the task and tap the right picture. Each game has 5 tasks, and a star lights up for every game you finish."
+    }
+  },
+  "ageRating": 0,
+  "genre": "puzzle",
+  "mood": "calm",
+  "minPlayers": 1,
+  "maxPlayers": 1,
+  "modes": ["solo", "offline"],
+  "devices": ["mobile", "tablet", "desktop"],
+  "durationMin": 5,
+  "culturalCode": "Весь интерфейс и озвучка заданий на казахском, русском и английском; казахский выбирается сам, если устройство на казахском. Ребёнок учит цвета, размеры и счёт на родном языке.",
+  "rightsConfirmed": true,
+  "permissions": ["audio"],
+  "supportsProgress": true,
+  "supportsOffline": true,
+  "sdkVersion": 1,
+  "cover": "img/car_red.webp"
+}
