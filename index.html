@@ -619,6 +619,8 @@ function home(){
 
 function map(gi){
   G=GAMES[gi];screen='map';stopIdle();
+  // First time in this mini-game: straight into level 1, no map step (PRD G-07). The map shows from the next visit.
+  if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;round();return}
   const curL=lvOf(G),start=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
   const stopH=l=>{const st=l<curL?'done':l===curL?'now':'lock';
     return `<button class="stop ${st}" ${st==='lock'?'disabled':`data-lv="${l}"`} aria-label="${t().level} ${l}${st==='lock'?', '+t().locked:''}"><div class="car">${l===curL?`<div>${vk(carK)}</div>`:''}</div><span class="num">${st==='lock'?ICON.lock:l}</span>${st==='done'?`<span class="st">${[0,1,2].map(k=>`<span>${star(k<((P.st[G.id]||{})[l]||0))}</span>`).join('')}</span>`:''}</button>`};
