@@ -1,0 +1,11 @@
+
+# FUNTECH: ключи и пароли никогда не попадают в git
+.env
+.env.*
+!.env.example
+.dev.vars
+.*-key
+*.key
+*.pem
+*.p12
+.wrangler/
