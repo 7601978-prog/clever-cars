@@ -1,0 +1,15 @@
+# FUNTECH: проверка, что в репозиторий не попали ключи и пароли.
+# Стандартные правила gitleaks + запрет файлов-ключей (.gemini-key, .env, *.pem ...).
+title = "FUNTECH"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "key-file"
+description = "Файл с ключом или паролем не должен попадать в git"
+path = '''(?i)(^|/)(\.[a-z0-9_-]*key|[^/]+\.key|\.env(\.[a-z0-9_-]+)?|\.dev\.vars|[^/]+\.pem|[^/]+\.p12|credentials\.json|service-account[^/]*\.json)$'''
+
+[[allowlists]]
+description = "Шаблоны без настоящих значений и служебный кэш wrangler"
+paths = ['''(?i)(^|/)\.env\.(example|sample|template)$''', '''(^|/)\.wrangler/''', '''(^|/)node_modules/''']
