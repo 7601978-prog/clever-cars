@@ -5,3 +5,4 @@ The voice of the game: recorded speech, generated once from the game's own phras
   (https://issai.nu.edu.kz), licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
 Русский: generated with Qwen3-TTS by the Qwen team, Alibaba Cloud (Apache License 2.0). The voice is designed from a
   text description; it is not a recording or a copy of a real person's voice.
+English: generated with Chatterbox Multilingual by Resemble AI (MIT License).
