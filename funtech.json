@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.1.5",
+  "version": "1.2.0",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -76,6 +76,7 @@
     "voice/CREDITS.txt",
     "voice/index.json",
     "voice/kk.a.bc08ba7f3e.mp3",
-    "voice/kk.b.723d18584d.mp3"
+    "voice/kk.b.723d18584d.mp3",
+    "voice/kk.c.52b2c7d3d5.mp3"
   ]
 }

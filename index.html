@@ -102,6 +102,11 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 .opt.no{animation:shake .45s}
 .opt.hint{animation:hint 1s ease-in-out 3}
 .opt.used{opacity:.45}
+.opt.gone{opacity:.3;filter:grayscale(1);animation:shake .45s}
+.sym{position:absolute;right:6%;top:6%;min-width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;background:#fff;color:#1d2b5c;font:900 clamp(14px,3.4vw,22px)/1.6em Nunito,sans-serif;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.2);pointer-events:none;animation:popin .35s}
+#hero{position:relative}
+.seq.look{animation:look .7s ease-in-out 2}
+@keyframes look{50%{transform:translateY(-14%) scale(1.12);filter:drop-shadow(0 0 6px #ffd23f)}}
 .opt.num{flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .opt.num b{font-size:clamp(40px,8vw,64px);font-weight:900;line-height:1}
 .dotsn{display:grid;grid-template-columns:repeat(5,12px);gap:5px;justify-content:center}
@@ -375,6 +380,10 @@ ru:{voice:'ru',title:'Машинки-умники',intro:'Весёлые зад�
  count:'Сколько здесь машинок? Нажимай на них и считай.',countT:{car:'Сколько здесь легковых машинок?',truck:'Сколько здесь грузовиков?',bus:'Сколько здесь автобусов?',tractor:'Сколько здесь тракторов?'},
  memory:'Найди пары одинаковых машинок.',
  praise:['Молодец!','Ура! Правильно!','Отлично!','Здорово!','Умница!'],oops:['Попробуй ещё!','Почти! Ещё разок.','Посмотри внимательно.'],
+ why:{garage:c=>`Это ${c[0]} гараж.`,car:c=>`А машинка ${c[1]}.`,
+  shadowOf:{car:'Это тень легковой машины.',truck:'Это тень грузовика.',bus:'Это тень автобуса.',tractor:'Это тень трактора.'},mirror:'Эта тень смотрит в другую сторону.',
+  bigger:'Есть машинка больше.',smaller:'Есть машинка меньше.',firstSmall:'Сначала найди машинку поменьше.',firstBig:'Сначала найди машинку побольше.',repeat:'Посмотри, что повторяется.',
+  odd:{color:'Посмотри на цвет.',type:'Посмотри, какие это машины.',size:'Посмотри на размер.',dir:'Посмотри, куда едут машинки.'},more:'Машинок больше.',fewer:'Машинок меньше.',together:'Давай посчитаем вместе.'},
  level:'Уровень',levelDone:n=>`Уровень ${n} пройден!`,newCar:'Новая машинка!',newBadge:'НОВАЯ',allCars:'Все машинки собраны! Вот тебе золотая звезда!',goOn:'Поехали дальше?',
  garage:'Мой гараж',garHint:'Проходи уровни, чтобы собрать все машинки.',mapSay:n=>`Уровень ${n}. Поехали!`,
  col:{red:['красный','красная'],blue:['синий','синяя'],yellow:['жёлтый','жёлтая'],green:['зелёный','зелёная'],orange:['оранжевый','оранжевая'],purple:['фиолетовый','фиолетовая']},
@@ -393,6 +402,10 @@ kk:{voice:'kk',title:'Ақылды көліктер',intro:'3–6 жастағы
  count:'Мұнда неше көлік бар? Оларды басып, сана.',countT:{car:'Мұнда неше жеңіл көлік бар?',truck:'Мұнда неше жүк көлігі бар?',bus:'Мұнда неше автобус бар?',tractor:'Мұнда неше трактор бар?'},
  memory:'Бірдей көліктердің жұбын тап.',
  praise:['Жарайсың!','Ура! Дұрыс!','Керемет!','Тамаша!','Бәрекелді!'],oops:['Тағы байқап көр!','Сәл қалды! Тағы бір рет.','Мұқият қара.'],
+ why:{garage:c=>`Бұл ${c[0]} гараж.`,car:c=>`Ал көлік ${c[0]}.`,
+  shadowOf:{car:'Бұл жеңіл көліктің көлеңкесі.',truck:'Бұл жүк көлігінің көлеңкесі.',bus:'Бұл автобустың көлеңкесі.',tractor:'Бұл трактордың көлеңкесі.'},mirror:'Бұл көлеңке басқа жаққа қарап тұр.',
+  bigger:'Бұдан үлкен көлік бар.',smaller:'Бұдан кішкентай көлік бар.',firstSmall:'Алдымен кішірек көлікті тап.',firstBig:'Алдымен үлкенірек көлікті тап.',repeat:'Не қайталанатынын қара.',
+  odd:{color:'Түстеріне қара.',type:'Қандай көліктер екенін қара.',size:'Өлшемдеріне қара.',dir:'Көліктер қай жаққа бара жатқанын қара.'},more:'Көліктер көбірек.',fewer:'Көліктер азырақ.',together:'Бірге санайық.'},
  level:'Деңгей',levelDone:n=>`${n}-деңгей өтті!`,newCar:'Жаңа көлік!',newBadge:'ЖАҢА',allCars:'Барлық көліктер жиналды! Саған алтын жұлдыз!',goOn:'Әрі қарай жүреміз бе?',
  garage:'Менің гаражым',garHint:'Барлық көлікті жинау үшін деңгейлерден өт.',mapSay:n=>`${n}-деңгей. Кеттік!`,
  col:{red:['қызыл'],blue:['көк'],yellow:['сары'],green:['жасыл'],orange:['қызғылт сары'],purple:['күлгін']},
@@ -411,6 +424,10 @@ en:{voice:'en',title:'Clever Cars',intro:'Fun logic puzzles for kids aged 3 to 6
  count:'How many vehicles are here? Tap them to count.',countT:{car:'How many cars are here?',truck:'How many trucks are here?',bus:'How many buses are here?',tractor:'How many tractors are here?'},
  memory:'Find the pairs of matching cars.',
  praise:['Well done!','Hooray! That\'s right!','Great job!','Awesome!','Super!'],oops:['Try again!','Almost! One more time.','Look carefully.'],
+ why:{garage:c=>`This garage is ${c[0]}.`,car:c=>`The car is ${c[0]}.`,
+  shadowOf:{car:'This is the shadow of a car.',truck:'This is the shadow of a truck.',bus:'This is the shadow of a bus.',tractor:'This is the shadow of a tractor.'},mirror:'This shadow faces the other way.',
+  bigger:'There is a bigger one.',smaller:'There is a smaller one.',firstSmall:'Find a smaller one first.',firstBig:'Find a bigger one first.',repeat:'Look at what repeats.',
+  odd:{color:'Look at the colours.',type:'Look at what kind of vehicles they are.',size:'Look at the sizes.',dir:'Look at which way they are going.'},more:'There are more.',fewer:'There are fewer.',together:'Let\'s count together.'},
  level:'Level',levelDone:n=>`Level ${n} complete!`,newCar:'A new car!',newBadge:'NEW',allCars:'You collected every car! Here is a golden star!',goOn:'Shall we keep going?',
  garage:'My garage',garHint:'Beat levels to collect all the cars.',mapSay:n=>`Level ${n}. Let's go!`,
  col:{red:['red'],blue:['blue'],yellow:['yellow'],green:['green'],orange:['orange'],purple:['purple']},
@@ -463,10 +480,10 @@ function makeRound(id,L,r){
     const sizes=sample(pool,n),mixed=L>=7,type=pick(TYPES),col=pick(COLORS);
     const opts=shuffle(sizes).map(s=>({svg:sized(s,veh(mixed?pick(TYPES):type,mixed?pick(COLORS):col)),key:String(s)}));
     const asc=sizes.slice().sort((a,b)=>a-b).map(String);
-    if(kind==='big')return{say:T.big,opts,answer:asc[asc.length-1]};
-    if(kind==='small')return{say:T.small,opts,answer:asc[0]};
-    if(kind==='desc')return{say:T.desc,opts,order:asc.slice().reverse()};
-    return{say:T.order,opts,order:asc};
+    if(kind==='big')return{say:T.big,opts,kind,answer:asc[asc.length-1]};
+    if(kind==='small')return{say:T.small,opts,kind,answer:asc[0]};
+    if(kind==='desc')return{say:T.desc,opts,kind,order:asc.slice().reverse()};
+    return{say:T.order,opts,kind,order:asc};
   }
   if(id==='next'){
     const PAT=[['AB','AB','AB','AB','AB'],['AB','AB','ABC','AB','ABC'],['ABC','AAB','ABC','AAB','ABC'],['AAB','ABB','ABC','AAB','ABB'],['ABB','AABB','ABC','AAB','AABB']];
@@ -480,7 +497,7 @@ function makeRound(id,L,r){
     const mid=L>=8&&r>=2;let scene,ans;
     if(mid){const mi=1+rnd(len-2);ans=seq[mi];scene=seq.split('').map((ch,i)=>i===mi?`<div class="qbox" id="qbox">?</div>`:`<div class="seq">${el(ch)}</div>`).join('')}
     else{ans=unit[len%unit.length];scene=seq.split('').map(ch=>`<div class="seq">${el(ch)}</div>`).join('')+`<div class="qbox" id="qbox">?</div>`}
-    return{say:mid?T.gap:T.next,scene,opts:shuffle(letters).map(ch=>({svg:el(ch),key:ch})),answer:ans,anim:'fill'};
+    return{say:mid?T.gap:T.next,scene,opts:shuffle(letters).map(ch=>({svg:el(ch),key:ch})),answer:ans,anim:'fill',unitLen:unit.length};
   }
   if(id==='odd'){
     const crits=L<=1?['color']:L<=3?['color','type']:L===4?['color','type','size']:['color','type','size','dir'];
@@ -493,21 +510,21 @@ function makeRound(id,L,r){
       else if(crit==='size'){s=o?.55:1;if(loose)co=pick(COLORS)}
       else{f=o;if(loose)co=pick(COLORS)}
       return{svg:sized(s,veh(ty,co,0,f)),key:o?'odd':'same'+i}});
-    return{say:T.odd,opts,answer:'odd'};
+    return{say:T.odd,opts,crit,answer:'odd'};
   }
   if(id==='count'){
     const R=[[1,3],[1,4],[2,5],[2,6],[3,7]][L-1]||[3,10],nOpt=L===1?2:L<=4?3:4;
     const filt=L>=6&&r>=3;let items=[],ans,q=T.count;
     if(filt){const [tt,...rest]=sample(TYPES,3);ans=1+rnd(5);const others=1+rnd(4);
-      for(let i=0;i<ans;i++)items.push(veh(tt,pick(COLORS)));for(let i=0;i<others;i++)items.push(veh(pick(rest),pick(COLORS)));
+      for(let i=0;i<ans;i++)items.push({s:veh(tt,pick(COLORS)),m:1});for(let i=0;i<others;i++)items.push({s:veh(pick(rest),pick(COLORS))});
       items=shuffle(items);q=T.countT[tt]}
     else{ans=R[0]+rnd(R[1]-R[0]+1);const ty=L>=4?null:pick(TYPES),co=pick(COLORS);
-      for(let i=0;i<ans;i++)items.push(veh(ty||pick(TYPES),L>=3?pick(COLORS):co))}
+      for(let i=0;i<ans;i++)items.push({s:veh(ty||pick(TYPES),L>=3?pick(COLORS):co),m:1})}
     let cand=range(Math.max(1,ans-2),Math.min(10,ans+2)).filter(x=>x!==ans);
     const nums=shuffle([ans,...sample(cand,nOpt-1)]);
     const w=items.length<=3?26:items.length<=6?21:16;
     const dots=n=>n<=10?`<span class="dotsn">${'<i></i>'.repeat(n)}</span>`:'';
-    return{say:q,many:1,scene:items.map(s=>`<button class="cnt" style="width:${w}%" aria-label="${T.opt}">${s}</button>`).join(''),
+    return{say:q,many:1,scene:items.map(it=>`<button class="cnt"${it.m?' data-m="1"':''} style="width:${w}%" aria-label="${T.opt}">${it.s}</button>`).join(''),
       opts:nums.map(n=>({svg:`<b>${n}</b>${dots(n)}`,key:String(n),cls:'num'})),answer:String(ans),count:1};
   }
   if(id==='memory'){
@@ -553,6 +570,11 @@ if(!P.st)P.st={};if(!P.ach)P.ach=[];
 const save=()=>{try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}};
 const lvOf=g=>P.lv[g.id]||1;
 let G=null,LV=1,R=0,cur=null,miss=0,step=0,busy=false,idle=null,screen='home',lvMiss=0,streak=0;
+/* Difficulty follows the child inside a level: a round with two or more mistakes makes the next round one step easier
+   (down to two levels below), three clean rounds in a row make it one step harder (up to one level above). */
+let adj=0,clean=0;
+const effL=()=>clamp(LV+adj,Math.max(1,LV-2),LV+1);
+function adapt(){const m=cur.rm||0;if(m>=2){adj=Math.max(adj-1,-2);clean=0}else if(!m){if(++clean>=3){adj=Math.min(adj+1,1);clean=0}}else clean=0}
 const GE={color:['🎨','#e8382f'],shadow:['🌙','#1d2b5c'],size:['🐘','#2fb55a'],next:['🧩','#2f6fe8'],odd:['🔍','#f5822a'],count:['🔢','#8a4fd8'],memory:['🧠','#e85aa8']};
 const totalStars=()=>Object.values(P.st).reduce((a,o)=>a+Object.values(o).reduce((x,y)=>x+y,0),0);
 const ACH=[
@@ -620,7 +642,7 @@ function home(){
 function map(gi){
   G=GAMES[gi];screen='map';stopIdle();
   // First time in this mini-game: straight into level 1, no map step (PRD G-07). The map shows from the next visit.
-  if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;round();return}
+  if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;adj=0;clean=0;round();return}
   const curL=lvOf(G),start=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
   const stopH=l=>{const st=l<curL?'done':l===curL?'now':'lock';
     return `<button class="stop ${st}" ${st==='lock'?'disabled':`data-lv="${l}"`} aria-label="${t().level} ${l}${st==='lock'?', '+t().locked:''}"><div class="car">${l===curL?`<div>${vk(carK)}</div>`:''}</div><span class="num">${st==='lock'?ICON.lock:l}</span>${st==='done'?`<span class="st">${[0,1,2].map(k=>`<span>${star(k<((P.st[G.id]||{})[l]||0))}</span>`).join('')}</span>`:''}</button>`};
@@ -632,10 +654,10 @@ function map(gi){
   say(t().games[gi][0]+'. '+t().mapSay(curL));
 }
 
-function start(lv){LV=lv;R=0;lvMiss=0;round()}
+function start(lv){LV=lv;R=0;lvMiss=0;adj=0;clean=0;round()}
 function round(){
   screen='round';
-  cur=makeRound(G.id,LV,R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
+  cur=makeRound(G.id,effL(),R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
   const n=cur.opts.length,RN=roundsOf(G);
   const cols=cur.cols||n,mcols=cur.mcols||(n>=4?(n===5?3:2):n);
   app.innerHTML=`<div class="top">${homeBtn()}
@@ -711,7 +733,7 @@ function garageView(){
 }
 function next(){R++;if(R>=roundsOf(G))levelWin();else round()}
 function good(btn){
-  busy=true;stopIdle();if(btn)btn.classList.add('ok');sYes();
+  busy=true;stopIdle();if(btn)btn.classList.add('ok');sYes();adapt();
   if(cur.rm)streak=0;else streak++;
   const ph=pick(t().praise),combo=streak>=3&&(streak===3||streak%5===0);
   if(btn){burst(btn);flyStar(btn)}else flyStar(document.querySelector('.opts'));
@@ -730,13 +752,44 @@ function good(btn){
   if(cur.anim!=='garage')confetti();
   setTimeout(next,1900);
 }
+/* What was wrong with the tapped answer, said aloud: "This garage is blue. The car is red." */
+function why(o){const T=t(),W=T.why;
+  if(G.id==='color')return W.garage(T.col[o.key])+' '+W.car(T.col[cur.answer]);
+  if(G.id==='shadow')return o.key==='mirror'?W.mirror:W.shadowOf[o.key];
+  if(G.id==='size')return cur.kind==='big'?W.bigger:cur.kind==='small'?W.smaller:cur.kind==='desc'?W.firstBig:W.firstSmall;
+  if(G.id==='next')return W.repeat;
+  if(G.id==='odd')return W.odd[cur.crit];
+  if(G.id==='count')return +o.key<+cur.answer?W.more:W.fewer;
+  return pick(T.oops)}
+/* Colour signs, shown in the garages game after a mistake: a child who tells red from green badly can match the sign */
+const SYM={red:'●',blue:'■',yellow:'▲',green:'★',orange:'◆',purple:'♥'};
+function showSyms(){if(document.querySelector('.sym'))return;const h=document.getElementById('hero');
+  if(h)h.insertAdjacentHTML('beforeend',`<span class="sym">${SYM[cur.answer]}</span>`);
+  document.querySelectorAll('.opt').forEach(b=>b.insertAdjacentHTML('beforeend',`<span class="sym">${SYM[cur.opts[+b.dataset.k].key]}</span>`))}
+/* The row is read out with the eyes: the repeating part lights up one by one */
+function showUnit(){const c=[...document.querySelectorAll('.scene .seq')].slice(0,cur.unitLen);
+  c.forEach((x,i)=>{x.classList.remove('look');void x.offsetWidth;x.style.animationDelay=i*.35+'s';x.classList.add('look')})}
+/* Second mistake in counting: the game counts aloud with the child, then lights up the right number */
+function countTogether(){busy=true;stopIdle();say(t().why.together);
+  const its=[...document.querySelectorAll('.cnt')];its.forEach(b=>{b.classList.remove('on');b.querySelector('.badge')?.remove()});cur.counted=0;
+  const want=its.filter(b=>b.dataset.m);let i=0;
+  const step1=()=>{if(screen!=='round')return;if(i<want.length){const b=want[i++];cur.counted++;b.classList.add('on');
+      b.insertAdjacentHTML('beforeend',`<span class="badge">${cur.counted}</span>`);tone([440+cur.counted*60]);say(String(cur.counted));setTimeout(step1,900)}
+    else{busy=false;hintAnswer();armIdle()}};
+  setTimeout(step1,1700)}
+function hintAnswer(){const k=cur.order?cur.order[step]:cur.answer;
+  const hb=[...document.querySelectorAll('.opt')].find(b=>cur.opts[+b.dataset.k].key===k);
+  if(hb){hb.classList.remove('hint');void hb.offsetWidth;hb.classList.add('hint')}}
 function bad(btn){
-  miss++;cur.rm=(cur.rm||0)+1;lvMiss++;streak=0;{const sk=document.getElementById('streak');if(sk)sk.hidden=true}btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');sNo();say(pick(t().oops));
-  if(miss>=2){
-    const k=cur.order?cur.order[step]:cur.answer;
-    const hb=[...document.querySelectorAll('.opt')].find(b=>cur.opts[+b.dataset.k].key===k);
-    if(hb){hb.classList.remove('hint');void hb.offsetWidth;hb.classList.add('hint')}
-  }
+  miss++;cur.rm=(cur.rm||0)+1;lvMiss++;streak=0;{const sk=document.getElementById('streak');if(sk)sk.hidden=true}btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');sNo();
+  const o=cur.opts[+btn.dataset.k];
+  /* a wrong choice fades out and can't be tapped again: fewer choices each time (an order task needs all of them) */
+  if(!cur.order){btn.classList.add('gone');btn.disabled=true}
+  if(G.id==='count'&&miss>=2){countTogether();return}
+  say(why(o));
+  if(G.id==='color')showSyms();
+  if(G.id==='next')showUnit();
+  if(miss>=2)hintAnswer();
 }
 function memTap(b){
   if(b.classList.contains('open')||b.classList.contains('got')||cur.open.length>=2)return;

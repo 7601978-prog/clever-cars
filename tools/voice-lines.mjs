@@ -69,6 +69,12 @@ function units(lang) {
   for (const k of ['color', 'shadow', 'big', 'small', 'order', 'desc', 'next', 'gap', 'odd', 'count', 'memory']) add(0, T[k]);
   TYPES.forEach(ty => add(0, T.countT[ty]));
   [...T.praise, ...T.oops].forEach(x => add(0, x));
+  // what was wrong with a tapped answer: "This garage is blue. The car is red." is two clips; they came later, so they
+  // have a pack file of their own (2) and the first two files stay as they were
+  const W = T.why;
+  for (const ck of Object.keys(T.col)) { add(2, W.garage(T.col[ck])); add(2, W.car(T.col[ck])); }
+  [...Object.values(W.shadowOf), ...Object.values(W.odd)].forEach(x => add(2, x));
+  for (const k of ['mirror', 'bigger', 'smaller', 'firstSmall', 'firstBig', 'repeat', 'more', 'fewer', 'together']) add(2, W[k]);
   for (let n = 1; n <= COUNTS; n++) add(0, String(n), true);
   for (let n = 1; n <= LEVELS; n++) { add(n <= EARLY ? 0 : 1, T.levelDone(n)); each(n <= EARLY ? 0 : 1, T.mapSay(n)); }
   COMBOS.forEach(n => add(n <= 5 ? 0 : 1, T.combo(n)));
