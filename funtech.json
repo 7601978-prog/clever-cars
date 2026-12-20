@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -78,8 +78,8 @@
     "img/truck_shadow.webp",
     "img/truck_yellow.webp",
     "voice/CREDITS.txt",
-    "voice/en.a.6843607d05.mp3",
-    "voice/en.b.f50a17b914.mp3",
+    "voice/en.a.c1685afbbf.mp3",
+    "voice/en.b.ce29c868f8.mp3",
     "voice/en.c.2f3a975812.mp3",
     "voice/index.json",
     "voice/kk.a.5853b7ad6d.mp3",
