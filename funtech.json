@@ -1,6 +1,6 @@
 {
   "id": "clever-cars",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "entry": "index.html",
   "i18n": {
     "kk": {
@@ -82,9 +82,9 @@
     "voice/en.b.f50a17b914.mp3",
     "voice/en.c.2f3a975812.mp3",
     "voice/index.json",
-    "voice/kk.a.bc08ba7f3e.mp3",
-    "voice/kk.b.723d18584d.mp3",
-    "voice/kk.c.52b2c7d3d5.mp3",
+    "voice/kk.a.5853b7ad6d.mp3",
+    "voice/kk.b.3267e71e12.mp3",
+    "voice/kk.c.aedffe7b58.mp3",
     "voice/ru.a.2ef31c673d.mp3",
     "voice/ru.b.19839788f0.mp3",
     "voice/ru.c.ae4c2d2089.mp3"
