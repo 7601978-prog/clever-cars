@@ -746,7 +746,7 @@ try{const s=JSON.parse(localStorage.getItem('mm2')||'null');
 if(!P.st)P.st={};if(!P.ach)P.ach=[];
 const save=()=>{try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}};
 const lvOf=g=>P.lv[g.id]||1;
-let G=null,LV=1,R=0,cur=null,miss=0,step=0,busy=false,idle=null,screen='home',lvMiss=0,streak=0;
+let G=null,LV=1,R=0,cur=null,miss=0,step=0,busy=false,idle=null,viewScreen='home',lvMiss=0,streak=0;
 /* Difficulty follows the child inside a level: a round with two or more mistakes makes the next round one step easier
    (down to two levels below), three clean rounds in a row make it one step harder (up to one level above). */
 let adj=0,clean=0;
@@ -798,10 +798,10 @@ const soundBtn=()=>`<button class="ibtn${sound?'':' off'}" id="snd" aria-label="
 const homeBtn=()=>`<button class="ibtn" id="home" aria-label="${t().home}">${ICON.home}</button>`;
 const vk=k=>{const [ty,ck]=k.split('_');return veh(ty,C(ck))};
 function stopIdle(){clearTimeout(idle);idle=null}
-function armIdle(){stopIdle();if(screen!=='round'||!cur||cur.memory)return;idle=setTimeout(()=>{if(screen!=='round'||busy)return;say(cur.say);const a=document.getElementById('again');if(a){a.classList.remove('ring');void a.offsetWidth;a.classList.add('ring')}armIdle()},12000)}
+function armIdle(){stopIdle();if(viewScreen!=='round'||!cur||cur.memory)return;idle=setTimeout(()=>{if(viewScreen!=='round'||busy)return;say(cur.say);const a=document.getElementById('again');if(a){a.classList.remove('ring');void a.offsetWidth;a.classList.add('ring')}armIdle()},12000)}
 
 function home(){
-  const lg=G?GAMES.indexOf(G):0;G=null;screen='home';stopIdle();
+  const lg=G?GAMES.indexOf(G):0;G=null;viewScreen='home';stopIdle();
   document.title=t().title;document.documentElement.lang=lang;
   const got=P.garage.length,pct=Math.round(got/ALL.length*100);
   const show=P.garage.slice(-3),aw=P.ach.slice(-2).map(id=>ACH.find(a=>a.id===id));while(aw.length<2)aw.unshift({e:'?',c:'#9aa3b8'});while(show.length<3)show.unshift(null);
@@ -817,7 +817,7 @@ function home(){
 }
 
 function map(gi){
-  G=GAMES[gi];screen='map';stopIdle();
+  G=GAMES[gi];viewScreen='map';stopIdle();
   // First time in this mini-game: straight into level 1, no map step (PRD G-07). The map shows from the next visit.
   if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;adj=0;clean=0;round();return}
   const curL=lvOf(G),start=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
@@ -833,7 +833,7 @@ function map(gi){
 
 function start(lv){LV=lv;R=0;lvMiss=0;adj=0;clean=0;round()}
 function round(){
-  screen='round';
+  viewScreen='round';
   cur=makeRound(G.id,effL(),R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
   const n=cur.opts.length,RN=roundsOf(G);
   const cols=cur.cols||n,mcols=cur.mcols||(n>=4?(n===5?3:2):n);
@@ -853,7 +853,7 @@ function confetti(){
 }
 let winPrize=null;
 function levelWin(){
-  screen='win';stopIdle();
+  viewScreen='win';stopIdle();
   const first=LV===lvOf(G),gi=GAMES.indexOf(G),stars=lvMiss<1?3:lvMiss<=3?2:1;
   const so=P.st[G.id]=P.st[G.id]||{};so[LV]=Math.max(so[LV]||0,stars);
   let prize=null,gold=false;
@@ -872,7 +872,7 @@ function levelWin(){
   setTimeout(()=>say(t().levelDone(LV)+' '+(prize?t().tapGift:gold?t().allCars:t().goOn)),300);
   kfocus(prize?'#gift':'#nextlv');
   if(!prize)setTimeout(()=>checkAch({perfect:lvMiss===0}),1800);
-  else{const pf=lvMiss===0;winPerfect=pf;setTimeout(()=>{if(screen==='win'&&!toastBusy)checkAch({perfect:pf})},9000)}
+  else{const pf=lvMiss===0;winPerfect=pf;setTimeout(()=>{if(viewScreen==='win'&&!toastBusy)checkAch({perfect:pf})},9000)}
 }
 let winPerfect=false;
 function openGift(b){
@@ -883,7 +883,7 @@ function openGift(b){
     setTimeout(()=>checkAch({perfect:winPerfect}),2200)},420);
 }
 function awardsView(){
-  screen='awards';stopIdle();
+  viewScreen='awards';stopIdle();
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().awards}</h2>${soundBtn()}</div>
   <p class="count">${P.ach.length} / ${ACH.length}</p>
   <section class="achgrid">${ACH.map(a=>{const has=P.ach.includes(a.id);return `<button class="achc${has?'':' lock'}" data-ach="${a.id}">${medal(a,has)}<b>${achName(a)}</b><small>${achDesc(a)}</small></button>`}).join('')}</section>`;
@@ -898,7 +898,7 @@ function parade(){
   setTimeout(()=>d.remove(),5200+P.garage.length*450);
 }
 function garageView(){
-  screen='garage';stopIdle();
+  viewScreen='garage';stopIdle();
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().garage}</h2>${soundBtn()}</div>
   <p class="count">${P.garage.length} / ${ALL.length}</p>
   ${P.garage.length?`<div class="playrow" style="margin-bottom:14px"><button class="go" id="parade" aria-label="${t().parade}" style="width:92px;height:92px">${ICON.play}</button></div>`:''}
@@ -950,7 +950,7 @@ function showUnit(){const c=[...document.querySelectorAll('.scene .seq')].slice(
 function countTogether(){busy=true;stopIdle();say(t().why.together);
   const its=[...document.querySelectorAll('.cnt')];its.forEach(b=>{b.classList.remove('on');b.querySelector('.badge')?.remove()});cur.counted=0;
   const want=its.filter(b=>b.dataset.m);let i=0;
-  const step1=()=>{if(screen!=='round')return;if(i<want.length){const b=want[i++];cur.counted++;b.classList.add('on');
+  const step1=()=>{if(viewScreen!=='round')return;if(i<want.length){const b=want[i++];cur.counted++;b.classList.add('on');
       b.insertAdjacentHTML('beforeend',`<span class="badge">${cur.counted}</span>`);tone([440+cur.counted*60]);say(String(cur.counted));setTimeout(step1,900)}
     else{busy=false;hintAnswer();armIdle()}};
   setTimeout(step1,1700)}
@@ -980,7 +980,7 @@ function memTap(b){
 }
 app.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(screen==='round')armIdle();
+  if(viewScreen==='round')armIdle();
   if(b.id==='snd'){sound=!sound;try{localStorage.setItem('mm-sound',sound?'1':'0')}catch(x){}if(!sound){voStop();try{speechSynthesis.cancel()}catch(x){}}b.classList.toggle('off',!sound);b.setAttribute('aria-label',sound?t().soundOff:t().soundOn);if(sound)tone([660]);return}
   if(b.id==='home'){try{speechSynthesis.cancel()}catch(x){}home();return}
   if(b.dataset.lang){lang=b.dataset.lang;try{localStorage.setItem('mm-lang',lang)}catch(x){}voWarm(true);home();kfocus('[data-lang="'+lang+'"]');say(t().title);return}
@@ -1013,7 +1013,7 @@ function boot(d){
   home();
   if(d&&d.game!=null&&GAMES[d.game]){G=GAMES[d.game];LV=d.level||1;R=Math.min(d.round|0,roundsOf(G)-1);round()}
 }
-window.claude?.hot?.snapshot?.(()=>({P,game:G&&screen==='round'?GAMES.indexOf(G):null,level:LV,round:R}));
+window.claude?.hot?.snapshot?.(()=>({P,game:G&&viewScreen==='round'?GAMES.indexOf(G):null,level:LV,round:R}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
