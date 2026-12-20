@@ -8,8 +8,12 @@ on:
     inputs:
       target:
         type: choice
-        options: [production, staging]
+        options: [production, staging, rollback]
         default: production
+      revision:
+        description: Commit SHA of a previous verified release (rollback only)
+        required: false
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -23,6 +27,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.target == 'rollback' && inputs.revision || github.sha }}
+      - name: Verify release revision
+        env:
+          TARGET: ${{ inputs.target }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [ "$TARGET" = rollback ]; then
+            [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]] || { echo "Use a full verified commit SHA"; exit 1; }
+            git merge-base --is-ancestor "$REVISION" origin/main
+            test -f tools/funtech-portal-smoke.mjs
+          fi
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -49,7 +67,19 @@ jobs:
       - name: Verify staging
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/funtech-smoke.mjs https://clever-cars-staging.7601978.workers.dev
+      - name: Verify staging through FUNTECH Publisher
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node tools/funtech-portal-smoke.mjs https://funtech-staging.7601978.workers.dev clever-cars https://clever-cars-staging.7601978.workers.dev
+      - name: Record production deployment
+        id: previous
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          version=$(npx --yes wrangler@4.173.1 deployments status --config wrangler.jsonc --json | node -pe 'JSON.parse(require("fs").readFileSync(0,"utf8")).versions[0].version_id')
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Publish production
+        id: production
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -57,6 +87,14 @@ jobs:
       - name: Verify production
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         run: node tools/funtech-smoke.mjs https://clever-cars.7601978.workers.dev
-      - name: Notify FUNTECH Publisher
+      - name: Verify production through FUNTECH Publisher
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
-        run: curl --fail-with-body --retry 3 --retry-all-errors -X POST "https://funtech.kz/api/v1/publisher/ping?url=https://clever-cars.7601978.workers.dev"
+        run: node tools/funtech-portal-smoke.mjs https://funtech.kz clever-cars https://clever-cars.7601978.workers.dev
+      - name: Return to previous source if production verification failed
+        if: failure() && steps.previous.outcome == 'success' && steps.production.outcome != 'skipped'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIOUS_VERSION: ${{ steps.previous.outputs.version }}
+        run: |
+          npx --yes wrangler@4.173.1 rollback "$PREVIOUS_VERSION" --config wrangler.jsonc --yes
+          curl --fail --silent -X POST "https://funtech.kz/api/v1/publisher/ping?url=https://clever-cars.7601978.workers.dev" > /dev/null
