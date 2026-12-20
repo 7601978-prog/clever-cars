@@ -50,6 +50,8 @@ jobs:
         run: node tools/voice-lines.mjs --check
       - name: Build
         run: mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects dist/
+      - name: Legacy TV build
+        run: node tools/funtech-legacy-build.mjs dist
       - name: Release identity
         run: node tools/funtech-release.mjs dist clever-cars
       - name: Install browser
@@ -67,6 +69,9 @@ jobs:
       - name: Verify staging
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/funtech-smoke.mjs https://clever-cars-staging.7601978.workers.dev
+      - name: Verify legacy TV on staging
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: node tools/funtech-legacy-smoke.mjs https://clever-cars-staging.7601978.workers.dev clever-cars
       - name: Verify staging through FUNTECH Publisher
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/funtech-portal-smoke.mjs https://funtech-staging.7601978.workers.dev clever-cars https://clever-cars-staging.7601978.workers.dev
@@ -87,6 +92,9 @@ jobs:
       - name: Verify production
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         run: node tools/funtech-smoke.mjs https://clever-cars.7601978.workers.dev
+      - name: Verify legacy TV on production
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
+        run: node tools/funtech-legacy-smoke.mjs https://clever-cars.7601978.workers.dev clever-cars
       - name: Verify production through FUNTECH Publisher
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         run: node tools/funtech-portal-smoke.mjs https://funtech.kz clever-cars https://clever-cars.7601978.workers.dev
