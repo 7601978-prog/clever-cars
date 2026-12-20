@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>Машинки-умники</title>
 <meta name="description" content="Логическая игра с машинками для детей 3–6 лет: цвета, тени, размеры, счёт.">
 <meta property="og:type" content="website">
@@ -20,6 +20,17 @@
 @font-face{font-family:'Nunito';font-style:normal;font-weight:600 900;font-display:swap;src:url(fonts/nunito-cyrillic-820b0aca.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:600 900;font-display:swap;src:url(fonts/nunito-latin-ext-141ac426.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Nunito';font-style:normal;font-weight:600 900;font-display:swap;src:url(fonts/nunito-latin-c67f9657.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+/* Mobile game layout */
+.wrap { padding-left:max(12px,env(safe-area-inset-left,0px)); padding-right:max(12px,env(safe-area-inset-right,0px)); padding-top:max(12px,env(safe-area-inset-top,0px)); padding-bottom:max(12px,env(safe-area-inset-bottom,0px)); }
+@media(orientation:portrait) and (min-height:680px) {
+ .wrap:has(>.ask):has(>.opts) { min-height:100dvh; display:flex; flex-direction:column; gap:8px; }
+ .wrap:has(>.ask)>.top,.wrap:has(>.ask)>.ask { flex-shrink:0; margin-bottom:0; }
+ .wrap:has(>.ask)>.stage:not(.none) { flex:1 1 0; min-height:0; max-height:38dvh; justify-content:center; }
+ .wrap:has(>.ask)>.opts { flex:1 1 0; min-height:0; margin-top:0; grid-auto-rows:minmax(0,1fr); align-content:stretch; }
+ .wrap:has(>.ask)>.opts .opt { min-height:75px; padding:8px; }
+ .wrap:has(>.ask) .scene img,.wrap:has(>.ask) .opt img,.wrap:has(>.ask) .opt svg { max-height:100%; max-width:100%; object-fit:contain; }
+}
 </style>
 <style>
 /* Colours without light-dark(): TV browsers before 2026 (Chromium < 123) would drop every colour written with it. */
@@ -366,7 +377,19 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
   .medal{width:min(60px,100%)}
   .achc b{font-size:13px}
 }
-</style></head>
+
+@media(orientation:portrait) and (min-height:680px) {
+ .wrap:has(>.ask)>.opts .opt {align-items:center;}
+ .wrap:has(>.ask) .scene .one {width:min(64%,320px);}
+}
+
+</style>
+<!-- PWA -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./pwa-icons/icon-180.png">
+<script src="./pwa.js" defer></script>
+<!-- /PWA -->
+</head>
 <body>
 <div class="wrap" id="app"><h1>Машинки-умники</h1><p>…</p></div>
 <script>
@@ -774,7 +797,7 @@ function home(){
   <section class="tiles">${GAMES.map((g,i)=>`<button class="tile${g.isNew&&!P.lv[g.id]?' new':''}" data-g="${i}" aria-label="${t().game}: ${t().games[i][0]}, ${t().level} ${lvOf(g)}"><span class="lvl" aria-hidden="true">${lvOf(g)}</span><div class="pic">${g.pic()}</div><b>${t().games[i][0]}</b><small>${t().games[i][1]}</small></button>`).join('')}
    <button class="tile gar" id="garage" aria-label="${t().garage}: ${got} ${t().of} ${ALL.length}"><div class="pic">${show.map(k=>`<div>${k?vk(k):veh('car',0,1)}</div>`).join('')}</div><b>${t().garage}</b><small>${got} / ${ALL.length}${P.gold?` · ★${P.gold}`:''}</small><div class="bar"><i style="width:${pct}%"></i></div></button>
    <button class="tile ach" id="awards" aria-label="${t().awards}: ${P.ach.length} ${t().of} ${ACH.length}"><div class="pic">${aw.map(a=>`<div>${medal(a)}</div>`).join('')}</div><b>${t().awards}</b><small>${P.ach.length} / ${ACH.length}</small><div class="bar"><i style="width:${Math.round(P.ach.length/ACH.length*100)}%"></i></div></button></section>
-  <p class="note">${t().note}</p>`;
+  <button class="tile" type="button" data-pwa-install hidden></button><p class="note">${t().note}</p>`;
   kfocus('.tile[data-g="'+lg+'"]');
 }
 
