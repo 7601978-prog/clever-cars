@@ -40,4 +40,5 @@
 - Legacy TV — `node tools/funtech-legacy-build.mjs dist`.
 - Релизная идентификация — `node tools/funtech-release.mjs dist clever-cars`.
 - Артефакт сайта — `dist/`. Идентификатор в портале — `clever-cars`.
+- Проверка игровых переходов, наград и сохранения — `node tools/test-gameplay.cjs dist` (Playwright Chromium, после сборки).
 - При выпуске использовать существующий workflow, его smoke-проверки и подтверждённый сценарий запуска через Publisher.
