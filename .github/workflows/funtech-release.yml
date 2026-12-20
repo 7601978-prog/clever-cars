@@ -49,7 +49,7 @@ jobs:
       - name: Tests
         run: node tools/voice-lines.mjs --check
       - name: Build
-        run: mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects dist/
+        run: mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects _headers dist/
       - name: Legacy TV build
         run: node tools/funtech-legacy-build.mjs dist
       - name: Release identity

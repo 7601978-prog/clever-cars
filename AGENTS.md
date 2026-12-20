@@ -36,7 +36,7 @@
 Команды соответствуют `.github/workflows/funtech-release.yml`. Проверки и сборка выполняются локально. При подготовке релиза использовать сборочную копию для команд, изменяющих исходные файлы.
 
 - Тесты — `node tools/voice-lines.mjs --check`.
-- Сборка — `mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects dist/`.
+- Сборка — `mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects _headers dist/`.
 - Legacy TV — `node tools/funtech-legacy-build.mjs dist`.
 - Релизная идентификация — `node tools/funtech-release.mjs dist clever-cars`.
 - Артефакт сайта — `dist/`. Идентификатор в портале — `clever-cars`.
