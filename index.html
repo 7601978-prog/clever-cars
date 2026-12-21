@@ -404,6 +404,57 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 <link rel="apple-touch-icon" href="./pwa-icons/icon-180.png">
 <script src="./pwa.js" defer></script>
 <!-- /PWA -->
+<script>
+(function () {
+  var isTV = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|LG Browser|HbbTV|\bdevice=tv\b/i.test(navigator.userAgent+' '+location.search);
+  if (isTV && (!window.CSS || !CSS.supports || !CSS.supports('display','grid') || !CSS.supports('aspect-ratio','1')))
+    document.documentElement.className += ' legacy-tv';
+}());
+</script>
+<style>
+/* Legacy Smart TV: stable fonts and layout without Grid, custom properties, aspect-ratio, or flex gap. */
+@font-face{font-family:"Nunito TV";src:url("fonts/nunito-tv-700.woff") format("woff");font-style:normal;font-weight:700}
+@font-face{font-family:"Nunito TV";src:url("fonts/nunito-tv-900.woff") format("woff");font-style:normal;font-weight:900}
+html.legacy-tv body,html.legacy-tv button,html.legacy-tv input,html.legacy-tv h1,html.legacy-tv h2,html.legacy-tv h3{font-family:"Nunito TV",Arial,sans-serif}
+
+html.legacy-tv,html.legacy-tv body{height:100%;min-height:0}
+html.legacy-tv body{margin:0;padding:0;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.legacy-tv *,html.legacy-tv *:before,html.legacy-tv *:after{animation:none!important;transition:none!important}
+html.legacy-tv [hidden]{display:none!important}
+html.legacy-tv button:focus,html.legacy-tv a:focus,html.legacy-tv canvas:focus{outline:3px solid #ffaf25;outline-offset:2px}
+
+html.legacy-tv body{background:#ffd23f;color:#1d2b5c}
+html.legacy-tv[data-theme=dark] body{background:#1b2350;color:#fff7e0}
+html.legacy-tv .wrap{height:auto;min-height:0;width:90%;max-width:1450px;margin:0 auto;padding:2vh 0 8vh}
+html.legacy-tv header{margin-bottom:6px}
+html.legacy-tv h1{font-size:38px}
+html.legacy-tv h2.ttl{font-size:30px}
+html.legacy-tv .ibtn{display:flex;align-items:center;justify-content:center}
+html.legacy-tv .hero{padding:8px 14px 0;margin-bottom:8px}
+html.legacy-tv .hero p{font-size:19px;margin-bottom:3px}
+html.legacy-tv .hero .lane img{height:12vh;width:auto;max-width:100%;margin:0 auto}
+html.legacy-tv .tiles{display:flex;flex-wrap:wrap;justify-content:center;margin:2px auto;width:100%}
+html.legacy-tv .tile{width:18.5%;margin:1% .65%;padding:8px 6px;height:22vh;min-height:0}
+html.legacy-tv .tile .pic{height:13vh;max-height:13vh;min-height:0;flex:none}
+html.legacy-tv .tile .pic img,.legacy-tv .tile .pic svg{max-height:12vh;width:auto;max-width:100%;margin:auto}
+html.legacy-tv .tile b{font-size:18px}
+html.legacy-tv .tile small{font-size:15px}
+html.legacy-tv .tile .lvl{display:block;text-align:center;line-height:40px}
+html.legacy-tv .wrap>.note{display:none}
+html.legacy-tv .stage{height:25vh;min-height:0;margin:4px 0}
+html.legacy-tv .scene img{max-height:19vh;width:auto;max-width:100%;object-fit:contain}
+html.legacy-tv .opts{display:flex;flex-wrap:wrap;justify-content:center;margin-top:10px}
+html.legacy-tv .opt{display:flex;align-items:center;justify-content:center;flex:1 1 20%;min-width:0;max-width:30%;height:25vh;min-height:0;margin:5px}
+html.legacy-tv .opt img,html.legacy-tv .opt svg{height:auto;max-height:22vh;width:auto;max-width:100%;object-fit:contain}
+html.legacy-tv .opt.mem{flex:0 0 14%;height:20vh}
+html.legacy-tv .opt.mem img,html.legacy-tv .opt.mem svg{max-height:16vh}
+html.legacy-tv .gargrid,html.legacy-tv .achgrid{display:flex;flex-wrap:wrap;justify-content:center}
+html.legacy-tv .gargrid>*{width:11.5%;margin:.5%}
+html.legacy-tv .achgrid>*{width:15%;margin:.5%}
+html.legacy-tv .stop .num{width:56px;height:56px;display:block;line-height:46px;text-align:center;font-size:24px}
+html.legacy-tv .stop .car{height:60px}
+
+</style>
 </head>
 <body>
 <div class="wrap" id="app"><h1>Машинки-умники</h1><p>…</p></div>
