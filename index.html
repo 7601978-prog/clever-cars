@@ -462,21 +462,24 @@ html.legacy-tv .stop .car{height:60px}
 {
 /* Game delays keep their remaining duration while the page is hidden. */
 const nativeTimeout=window.setTimeout.bind(window),nativeClear=window.clearTimeout.bind(window);
-const delayed=new Map();let delayId=0,paused=document.hidden;
+const delayed=new Map(),pauseReasons=new Set(document.hidden?['hidden']:[]);let delayId=0,screenGeneration=0,paused=document.hidden;
 function scheduleDelay(id,item){
  if(paused)return;item.started=performance.now();
- item.native=nativeTimeout(()=>{delayed.delete(id);item.fn()},item.remaining);
+ const native=nativeTimeout(()=>{
+  if(delayed.get(id)!==item||item.native!==native||item.generation!==screenGeneration)return;
+  delayed.delete(id);item.native=null;item.fn();
+ },item.remaining);item.native=native;
 }
-function gameDelay(fn,ms=0){const id=++delayId,item={fn,remaining:ms,native:null};delayed.set(id,item);scheduleDelay(id,item);return id}
+function gameDelay(fn,ms=0){const id=++delayId,item={fn,remaining:ms,native:null,generation:screenGeneration};delayed.set(id,item);scheduleDelay(id,item);return id}
 function cancelGameDelay(id){const item=delayed.get(id);if(item){nativeClear(item.native);delayed.delete(id)}}
-function pause(){if(paused)return;paused=true;
+function pause(reason){pauseReasons.add(reason);if(paused)return;paused=true;
  for(const item of delayed.values()){nativeClear(item.native);item.remaining=Math.max(0,item.remaining-(performance.now()-item.started));item.native=null}
  voStop();try{window.speechSynthesis?.cancel();ac?.suspend()}catch(e){}
 }
-function resume(){if(!paused||document.hidden)return;paused=false;for(const [id,item] of delayed)scheduleDelay(id,item)}
-document.addEventListener('visibilitychange',()=>document.hidden?pause():resume());
-addEventListener('pagehide',pause);addEventListener('pageshow',resume);
-addEventListener('blur',pause);addEventListener('focus',resume);
+function resume(reason){pauseReasons.delete(reason);if(!paused||document.hidden||pauseReasons.size)return;paused=false;for(const [id,item] of delayed)scheduleDelay(id,item)}
+document.addEventListener('visibilitychange',()=>document.hidden?pause('hidden'):resume('hidden'));
+addEventListener('pagehide',()=>pause('page'));addEventListener('pageshow',()=>resume('page'));
+addEventListener('blur',()=>pause('focus'));addEventListener('focus',()=>resume('focus'));
 const COLORS=[{k:'red',c:'#e8382f'},{k:'blue',c:'#2f6fe8'},{k:'yellow',c:'#f6c12b'},{k:'green',c:'#2fb55a'},{k:'orange',c:'#f5822a'},{k:'purple',c:'#8a4fd8'}];
 const TYPES=['car','truck','bus','tractor'];
 const rnd=n=>Math.floor(Math.random()*n);
@@ -678,7 +681,7 @@ en:{voice:'en',title:'Clever Cars',intro:'Fun logic puzzles for kids aged 3 to 6
  soundOff:'Sound off',soundOn:'Sound on',task:'Task',of:'of',opt:'Option',game:'Game',lang:'Language',card:'Card'}};
 const LANGS=[['kk','Қаз'],['ru','Рус'],['en','Eng']];
 let lang='ru';try{lang=localStorage.getItem('mm-lang')||(/^kk/i.test(navigator.language)?'kk':/^ru/i.test(navigator.language)?'ru':/^en/i.test(navigator.language)?'en':'ru')}catch(e){}
-if(!I18N[lang])lang='ru';
+if(!LANGS.some(([code])=>code===lang))lang='ru';
 const t=()=>I18N[lang];
 
 /* ---------- games ---------- */
@@ -798,13 +801,7 @@ function makeRound(id,L,r){
 })();
 /* ---------- state ---------- */
 const ALL=[];for(const c of COLORS)for(const ty of TYPES)ALL.push(ty+'_'+c.k);
-let P={lv:{},garage:[],gold:0,st:{},ach:[]};
-try{const s=JSON.parse(localStorage.getItem('mm2')||'null');
-  if(s&&s.lv)P=Object.assign(P,s);
-  else{const old=JSON.parse(localStorage.getItem('mm-stars')||'{}')||{};let give=0;
-    for(const g of GAMES)if(old[g.id]){P.lv[g.id]=1+Math.min(3,old[g.id]|0);give+=old[g.id]|0}
-    P.garage=sample(ALL,Math.min(give,ALL.length))}}catch(e){}
-if(!P.st)P.st={};if(!P.ach)P.ach=[];
+let P;
 const save=()=>{try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}};
 const lvOf=g=>P.lv[g.id]||1;
 let G=null,LV=1,R=0,cur=null,miss=0,step=0,busy=false,idle=null,viewScreen='home',lvMiss=0,streak=0;
@@ -827,9 +824,48 @@ const ACH=[
  {id:'cars24',e:'🏆',c:'#8a4fd8',ok:()=>P.garage.length>=24},
  {id:'stars30',e:'⭐',c:'#1d2b5c',ok:()=>totalStars()>=30},
  {id:'lvl10',e:'👑',c:'#e8382f',ok:()=>GAMES.some(g=>lvOf(g)>10)}];
+// Treat each saved field independently so a damaged award never prevents play.
+const progressRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const validLevel=value=>Number.isSafeInteger(value)&&value>0&&value<=Number.MAX_SAFE_INTEGER-10;
+function normalizeProgress(value){
+  const out={lv:{},garage:[],gold:0,st:{},ach:[]};
+  if(!progressRecord(value))return out;
+  if(Array.isArray(value.garage))out.garage=[...new Set(value.garage.filter(car=>ALL.includes(car)))];
+  if(Array.isArray(value.ach))out.ach=[...new Set(value.ach.filter(id=>ACH.some(award=>award.id===id)))];
+  if(Number.isSafeInteger(value.gold)&&value.gold>=0)out.gold=value.gold;
+  for(const {id} of GAMES){
+    if(progressRecord(value.lv)&&validLevel(value.lv[id]))out.lv[id]=value.lv[id];
+    const saved=progressRecord(value.st)?value.st[id]:null;
+    if(!progressRecord(saved))continue;
+    const stars={};
+    for(const [key,count] of Object.entries(saved)){
+      const level=Number(key);
+      if(String(level)!==key||!validLevel(level)||!Number.isInteger(count)||count<1||count>3)continue;
+      stars[key]=count;
+      out.lv[id]=Math.max(out.lv[id]||1,Math.min(level+1,Number.MAX_SAFE_INTEGER-10));
+    }
+    if(Object.keys(stars).length)out.st[id]=stars;
+  }
+  return out;
+}
+function storedProgress(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch(e){return null}}
+function loadProgress(){
+  const saved=storedProgress('mm2');
+  if(progressRecord(saved))return normalizeProgress(saved);
+  const migrated=normalizeProgress(null),old=storedProgress('mm-stars');
+  let give=0;
+  if(progressRecord(old))for(const {id} of GAMES){
+    const count=old[id];
+    if(!Number.isSafeInteger(count)||count<=0)continue;
+    const earned=Math.min(3,count);migrated.lv[id]=1+earned;give+=earned;
+  }
+  migrated.garage=sample(ALL,Math.min(give,ALL.length));return migrated;
+}
+P=loadProgress();
 const achName=a=>t().ach[a.id][0],achDesc=a=>a.gi!=null?t().gdesc(t().games[a.gi][0]):t().ach[a.id][1];
 let toastQ=[],toastBusy=false;
-function checkAch(x){const fresh=ACH.filter(a=>!P.ach.includes(a.id)&&a.ok(x));if(!fresh.length)return;fresh.forEach(a=>P.ach.push(a.id));save();toastQ.push(...fresh);runToast()}
+function collectAchievements(x){const fresh=ACH.filter(a=>!P.ach.includes(a.id)&&a.ok(x));fresh.forEach(a=>P.ach.push(a.id));return fresh}
+function announceAchievements(fresh){toastQ.push(...fresh);runToast()}
 function runToast(){if(toastBusy||!toastQ.length)return;toastBusy=true;const a=toastQ.shift(),d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
   d.innerHTML=`<div class="md">${medal(a,1)}</div><div><b>${t().newAward}</b><span>${achName(a)}</span></div>`;document.body.appendChild(d);
   tone([784,988,1175,1568],'triangle',.2,.11);gameDelay(()=>say(t().newAward+' '+achName(a)),500);gameDelay(()=>{d.remove();toastBusy=false;runToast()},3700)}
@@ -838,7 +874,7 @@ function burst(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches)retu
     d.style.left=x+'px';d.style.top=y+'px';d.style.setProperty('--dx',Math.cos(a)*R+'px');d.style.setProperty('--dy',Math.sin(a)*R+'px');document.body.appendChild(d);gameDelay(()=>d.remove(),900)}}
 function flyStar(el){const me=document.querySelector('.track .me');if(!me||!el)return;const a=el.getBoundingClientRect(),b=me.getBoundingClientRect(),d=document.createElement('div');
   d.className='fly';d.innerHTML=star(1);d.style.left=(a.left+a.width/2-17)+'px';d.style.top=(a.top+a.height/2-17)+'px';document.body.appendChild(d);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top-(a.top+a.height/2)}px) scale(.6)`;d.style.opacity='0'}));gameDelay(()=>d.remove(),900)}
+  const generation=screenGeneration;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(generation!==screenGeneration)return;d.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top-(a.top+a.height/2)}px) scale(.6)`;d.style.opacity='0'}));gameDelay(()=>d.remove(),900)}
 function bigText(txt,combo){const d=document.createElement('div');d.className='praise'+(combo?' combo':'');d.textContent=txt;document.body.appendChild(d);gameDelay(()=>d.remove(),1350)}
 function advanceTrack(){const RN=roundsOf(G),me=document.querySelector('.track .me'),ms=document.querySelectorAll('.track .ms');if(me)me.style.left=`calc(27px + (100% - 76px) * ${(R+1)/RN})`;if(ms[R])ms[R].classList.add('got')}
 const trackH=()=>{const RN=roundsOf(G),pos=p=>`calc(27px + (100% - 76px) * ${p})`,carK=P.garage[P.garage.length-1]||'car_red';
@@ -883,10 +919,19 @@ const soundBtn=()=>`<button class="ibtn${sound?'':' off'}" id="snd" aria-label="
 const homeBtn=()=>`<button class="ibtn" id="home" aria-label="${t().home}">${ICON.home}</button>`;
 const vk=k=>{const [ty,ck]=k.split('_');return veh(ty,C(ck))};
 function stopIdle(){cancelGameDelay(idle);idle=null}
+function enterScreen(next,carryAwards=false){
+  screenGeneration++;
+  for(const id of delayed.keys())cancelGameDelay(id);
+  idle=null;kfSel=null;viewScreen=next;
+  document.querySelectorAll('.burst,.fly,.praise,.conf,.toast,.parade').forEach(el=>el.remove());
+  toastBusy=false;if(!carryAwards)toastQ=[];
+  winPrize=null;winAwards=[];
+  voStop();try{window.speechSynthesis?.cancel()}catch(e){}
+}
 function armIdle(){stopIdle();if(viewScreen!=='round'||!cur||cur.memory)return;idle=gameDelay(()=>{if(viewScreen!=='round'||busy)return;say(cur.say);const a=document.getElementById('again');if(a){a.classList.remove('ring');void a.offsetWidth;a.classList.add('ring')}armIdle()},12000)}
 
 function home(){
-  const lg=G?GAMES.indexOf(G):0;G=null;viewScreen='home';stopIdle();
+  const lg=G?GAMES.indexOf(G):0;enterScreen('home');G=null;
   document.title=t().title;document.documentElement.lang=lang;
   const got=P.garage.length,pct=Math.round(got/ALL.length*100);
   const show=P.garage.slice(-3),aw=P.ach.slice(-2).map(id=>ACH.find(a=>a.id===id));while(aw.length<2)aw.unshift({e:'?',c:'#9aa3b8'});while(show.length<3)show.unshift(null);
@@ -902,7 +947,7 @@ function home(){
 }
 
 function map(gi){
-  G=GAMES[gi];viewScreen='map';stopIdle();
+  enterScreen('map');G=GAMES[gi];
   // First time in this mini-game: straight into level 1, no map step (PRD G-07). The map shows from the next visit.
   if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;adj=0;clean=0;round();return}
   const curL=lvOf(G),start=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
@@ -917,8 +962,8 @@ function map(gi){
 }
 
 function start(lv){LV=lv;R=0;lvMiss=0;adj=0;clean=0;round()}
-function round(){
-  viewScreen='round';
+function round(carryAwards=false){
+  enterScreen('round',carryAwards);
   cur=makeRound(G.id,effL(),R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
   const n=cur.opts.length,RN=roundsOf(G);
   const cols=cur.cols||n,mcols=cur.mcols||(n>=4?(n===5?3:2):n);
@@ -930,21 +975,29 @@ function round(){
   say(cur.say);
   if(cur.preview){busy=true;const all=[...document.querySelectorAll('.opt.mem')];gameDelay(()=>{all.forEach(b=>b.classList.add('open'))},400);gameDelay(()=>{all.forEach(b=>b.classList.remove('open'));busy=false},2600)}
   kfocus('.opt');
-  armIdle();
+  armIdle();runToast();
 }
 function confetti(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   for(let i=0;i<40;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=pick(COLORS).c;d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);gameDelay(()=>d.remove(),3800)}
 }
-let winPrize=null;
-function levelWin(){
-  viewScreen='win';stopIdle();
-  const first=LV===lvOf(G),gi=GAMES.indexOf(G),stars=lvMiss<1?3:lvMiss<=3?2:1;
+let winPrize=null,winAwards=[];
+function completeLevel(){
+  const first=LV===lvOf(G),stars=lvMiss<1?3:lvMiss<=3?2:1;
   const so=P.st[G.id]=P.st[G.id]||{};so[LV]=Math.max(so[LV]||0,stars);
   let prize=null,gold=false;
   if(first){P.lv[G.id]=LV+1;const left=ALL.filter(k=>!P.garage.includes(k));
-    if(left.length){prize=pick(left);P.garage.push(prize)}else{P.gold=(P.gold|0)+1;gold=true}}
-  save();winPrize=prize;
+    if(left.length){prize=pick(left);P.garage.push(prize)}else{P.gold=Math.min(Number.MAX_SAFE_INTEGER,P.gold+1);gold=true}}
+  const awards=collectAchievements({perfect:lvMiss===0});
+  save();return {stars,prize,gold,awards};
+}
+function showWinAwards(){
+  const awards=winAwards;winAwards=[];announceAchievements(awards);
+}
+function levelWin(result){
+  enterScreen('win',true);
+  const {stars,prize,gold,awards}=result,gi=GAMES.indexOf(G);
+  winPrize=prize;winAwards=awards;
   const mid=prize?`<button class="gift shake" id="gift" aria-label="${t().tapGift}">${GIFT}</button><p class="sub">${t().tapGift}</p>`
     :`<div class="prizebox">${RAYS}<div class="cup">${cup}</div></div>${gold?`<p class="sub">${t().allCars}</p>`:''}`;
   app.innerHTML=`<div class="top">${homeBtn()}<div class="dots"></div>${soundBtn()}</div>
@@ -955,20 +1008,18 @@ function levelWin(){
   confetti();tone([523,659,784,1047,784,1047],'triangle',.18,.12);
   for(let i=0;i<stars;i++)gameDelay(()=>tone([988+i*260,1319+i*260],'triangle',.16,.07),900+i*350);
   gameDelay(()=>say(t().levelDone(LV)+' '+(prize?t().tapGift:gold?t().allCars:t().goOn)),300);
-  kfocus(prize?'#gift':'#nextlv');
-  if(!prize)gameDelay(()=>checkAch({perfect:lvMiss===0}),1800);
-  else{const pf=lvMiss===0;winPerfect=pf;gameDelay(()=>{if(viewScreen==='win'&&!toastBusy)checkAch({perfect:pf})},9000)}
+  kfocus(prize?'#gift':'#nextlv');runToast();
+  gameDelay(showWinAwards,prize?9000:1800);
 }
-let winPerfect=false;
 function openGift(b){
   if(b.classList.contains('open')||!winPrize)return;b.classList.remove('shake');b.classList.add('open');tone([392,523,659],'triangle',.12,.06);
   const k=winPrize,[ty,ck]=k.split('_');
   gameDelay(()=>{const ps=document.getElementById('prizeSlot');if(!ps)return;ps.innerHTML=`<div class="prizebox">${RAYS}<div class="veh">${vk(k)}</div></div><p class="sub">${t().newCar}</p>`;
     kfocus('#nextlv');confetti();sVroom();tone([523,784,1047,1568],'triangle',.2,.1);say(t().newCar+' '+t().vname(ty,t().col[ck])+'. '+t().goOn);
-    gameDelay(()=>checkAch({perfect:winPerfect}),2200)},420);
+    gameDelay(showWinAwards,2200)},420);
 }
 function awardsView(){
-  viewScreen='awards';stopIdle();
+  enterScreen('awards');
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().awards}</h2>${soundBtn()}</div>
   <p class="count">${P.ach.length} / ${ACH.length}</p>
   <section class="achgrid">${ACH.map(a=>{const has=P.ach.includes(a.id);return `<button class="achc${has?'':' lock'}" data-ach="${a.id}">${medal(a,has)}<b>${achName(a)}</b><small>${achDesc(a)}</small></button>`}).join('')}</section>`;
@@ -983,7 +1034,7 @@ function parade(){
   gameDelay(()=>d.remove(),5200+P.garage.length*450);
 }
 function garageView(){
-  viewScreen='garage';stopIdle();
+  enterScreen('garage');
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().garage}</h2>${soundBtn()}</div>
   <p class="count">${P.garage.length} / ${ALL.length}</p>
   ${P.garage.length?`<div class="playrow" style="margin-bottom:14px"><button class="go" id="parade" aria-label="${t().parade}" style="width:92px;height:92px">${ICON.play}</button></div>`:''}
@@ -993,16 +1044,23 @@ function garageView(){
   kfocus('#parade,.slot:not([disabled])');
   say(t().garage);
 }
-function next(){R++;if(R>=roundsOf(G))levelWin();else round()}
-function good(btn){
-  busy=true;stopIdle();if(btn)btn.classList.add('ok');sYes();adapt();
+function next(result){R++;if(result)levelWin(result);else round(true)}
+function acceptGood(){
+  busy=true;stopIdle();adapt();
   if(cur.rm)streak=0;else streak++;
+  const awards=collectAchievements();
+  const result=R+1>=roundsOf(G)?completeLevel():null;
+  if(!result&&awards.length)save();
+  return {awards,result};
+}
+function good(btn,accepted=acceptGood()){
+  if(btn)btn.classList.add('ok');sYes();
   const ph=pick(t().praise),combo=streak>=3&&(streak===3||streak%5===0);
   if(btn){burst(btn);flyStar(btn)}else flyStar(document.querySelector('.opts'));
   gameDelay(advanceTrack,250);
   if(combo){bigText(t().combo(streak),1);gameDelay(()=>tone([659,784,988,1319,1568],'square',.12,.08),350);say(ph+' '+t().combo(streak))}else{bigText(ph);say(ph)}
   const sk=document.getElementById('streak');if(sk){sk.hidden=streak<2;sk.textContent='🔥'+streak;sk.style.animation='none';void sk.offsetWidth;sk.style.animation=''}
-  checkAch();
+  announceAchievements(accepted.awards);
   const o=btn?cur.opts[+btn.dataset.k]:null;
   if(cur.anim==='garage'){
     const h=document.getElementById('hero');
@@ -1012,7 +1070,7 @@ function good(btn){
     const q=document.getElementById('qbox');if(q&&o){q.innerHTML=o.svg;q.classList.add('filled')}
   }
   if(cur.anim!=='garage')confetti();
-  gameDelay(next,1900);
+  gameDelay(()=>next(accepted.result),1900);
 }
 /* What was wrong with the tapped answer, said aloud: "This garage is blue. The car is red." */
 function why(o){const T=t(),W=T.why;
@@ -1058,8 +1116,9 @@ function memTap(b){
   b.classList.add('open');tone([520+cur.open.length*120],'triangle',.1);cur.open.push(b);
   if(cur.open.length===2){
     const [x,y]=cur.open,kx=cur.opts[+x.dataset.k].key,ky=cur.opts[+y.dataset.k].key;
-    if(kx===ky){gameDelay(()=>{x.classList.remove('open');y.classList.remove('open');x.classList.add('got');y.classList.add('got');cur.open=[];cur.found++;
-      burst(x);burst(y);if(cur.found*2===cur.opts.length)good(null);else tone([660,880])},350)}
+    if(kx===ky){const accepted=(cur.found+1)*2===cur.opts.length?acceptGood():null;
+      gameDelay(()=>{x.classList.remove('open');y.classList.remove('open');x.classList.add('got');y.classList.add('got');cur.open=[];cur.found++;
+      burst(x);burst(y);if(accepted)good(null,accepted);else tone([660,880])},350)}
     else{lvMiss+=.34;gameDelay(()=>{x.classList.remove('open');y.classList.remove('open');cur.open=[]},900)}
   }
 }
@@ -1094,7 +1153,8 @@ app.addEventListener('click',e=>{
   }
 });
 function boot(d){
-  if(d&&d.P)P=d.P;
+  if(d&&d.P)P=normalizeProgress(d.P);
+  save();
   home();
   if(d&&d.game!=null&&GAMES[d.game]){G=GAMES[d.game];LV=d.level||1;R=Math.min(d.round|0,roundsOf(G)-1);round()}
 }
