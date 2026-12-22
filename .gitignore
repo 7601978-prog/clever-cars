@@ -14,3 +14,7 @@
 node_modules/
 dist/
 **/funtech-release.json
+
+.admin-token
+.dev.vars.*
+.*-token

@@ -47,10 +47,13 @@ run(path.resolve(process.argv[2]||'dist'),async page=>{
   assert.equal(await wrong.isDisabled(),true);
   await right.click();
   // The next-round delay must not run while the page is hidden.
-  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('blur'));});
   await page.waitForTimeout(2200);
   assert.equal(await page.locator('.opt.ok').count(),1);
   await page.evaluate(()=>window.dispatchEvent(new Event('pageshow')));
+  await page.waitForTimeout(2200);
+  assert.equal(await page.locator('.opt.ok').count(),1,'pageshow must not resume a still-unfocused game');
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
   await page.locator('.opt.ok').waitFor({state:'detached',timeout:5000});
   for(let i=0;i<4;i++){
     await (await answer()).click();
