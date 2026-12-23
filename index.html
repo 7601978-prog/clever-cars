@@ -407,6 +407,7 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 <script>
 (function () {
   var isTV = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|NetCast|LG Browser|HbbTV|\bdevice=tv\b/i.test(navigator.userAgent+' '+location.search);
+  if (isTV) document.documentElement.setAttribute('data-ft-device','tv');
   if (isTV && (!window.CSS || !CSS.supports || !CSS.supports('display','grid') || !CSS.supports('aspect-ratio','1')))
     document.documentElement.className += ' legacy-tv';
 }());
@@ -453,6 +454,20 @@ html.legacy-tv .gargrid>*{width:11.5%;margin:.5%}
 html.legacy-tv .achgrid>*{width:15%;margin:.5%}
 html.legacy-tv .stop .num{width:56px;height:56px;display:block;line-height:46px;text-align:center;font-size:24px}
 html.legacy-tv .stop .car{height:60px}
+/* The reward must also fit when min()/clamp()/Grid are unavailable. */
+html.legacy-tv .win h2{font-size:32px;margin:8px 0}
+html.legacy-tv .win .lvstars div{width:10vh;max-width:100px;margin:0 5px}
+html.legacy-tv .win .lvstars svg{width:100%;height:auto;display:block}
+html.legacy-tv .win #prizeSlot{margin:8px 0}
+html.legacy-tv .win .gift{display:block;width:24vh;max-width:230px;margin:0 auto}
+html.legacy-tv .win .gift svg{display:block;width:100%;height:auto}
+html.legacy-tv .win p.sub{font-size:20px;margin:4px 0}
+html.legacy-tv .win .prizebox{display:flex;align-items:center;justify-content:center;min-height:20vh}
+html.legacy-tv .win .prizebox .veh,html.legacy-tv .win .cup{width:28vh;max-width:240px}
+html.legacy-tv .win .prizebox .rays{display:none}
+html.legacy-tv .win .row{margin-top:8px}
+html.legacy-tv .win .row button{margin:0 6px}
+html.legacy-tv .win .go{display:flex;align-items:center;justify-content:center;width:14vh;height:14vh;min-width:64px;min-height:64px;max-width:120px;max-height:120px}
 
 </style>
 </head>
@@ -682,6 +697,12 @@ en:{voice:'en',title:'Clever Cars',intro:'Fun logic puzzles for kids aged 3 to 6
 const LANGS=[['kk','Қаз'],['ru','Рус'],['en','Eng']];
 let lang='ru';try{lang=localStorage.getItem('mm-lang')||(/^kk/i.test(navigator.language)?'kk':/^ru/i.test(navigator.language)?'ru':/^en/i.test(navigator.language)?'en':'ru')}catch(e){}
 if(!LANGS.some(([code])=>code===lang))lang='ru';
+// A launch from FUNTECH carries its chosen language; keep the standalone preference unchanged.
+try{
+ const raw=(location.search.match(/[?&]lang=([^&]*)/)||[])[1];
+ const match=/^(kk|kz|ru|en)(?:[-_][a-z0-9]{2,8})*$/i.exec(decodeURIComponent(raw||'').trim());
+ if(match){const code=match[1].toLowerCase();lang=code==='kz'?'kk':code}
+}catch(e){}
 const t=()=>I18N[lang];
 
 /* ---------- games ---------- */
@@ -902,7 +923,23 @@ function gameCommand(key){
     const cost=forward+across*3;if(cost<best){best=cost;next=b}}
   if(next)next.focus();return true;
 }
-addEventListener('keydown',e=>{if(/^Arrow/.test(e.key)||e.key==='Escape'){if(gameCommand(e.key)){e.preventDefault();e.stopPropagation()}}});
+// Old TV remotes may expose only numeric key codes. Keep the browser's
+// native Enter/Space activation when a real key is present.
+const remoteKeys={13:'Enter',27:'Escape',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',461:'Escape',10009:'Escape'};
+const remoteAliases={Left:'ArrowLeft',Up:'ArrowUp',Right:'ArrowRight',Down:'ArrowDown',Esc:'Escape',GoBack:'Escape',BrowserBack:'Escape',Spacebar:' '};
+function numericRemoteKey(e){return !e.key||e.key==='Unidentified'||/^U\+/.test(e.key)}
+function remoteKey(e){return numericRemoteKey(e)?remoteKeys[e.keyCode||e.which]:remoteAliases[e.key]||e.key}
+// Capture held keys before the host's own TV Back handler can turn a repeat into an exit.
+addEventListener('keydown',e=>{
+  const key=remoteKey(e);
+  if(e.repeat&&(key==='Enter'||key===' '||key==='Escape')){e.preventDefault();e.stopImmediatePropagation()}
+},true);
+addEventListener('keydown',e=>{
+  const key=remoteKey(e);
+  if(/^Arrow/.test(key)||key==='Escape'||(numericRemoteKey(e)&&(key==='Enter'||key===' '))){
+    if(gameCommand(key)){e.preventDefault();e.stopPropagation()}
+  }
+});
 let padPrevious='',padActive=false;
 function pollPad(){if(!padActive)return;const pad=[...(navigator.getGamepads?.()||[])].find(Boolean);
  if(pad&&!paused){const key=pad.buttons[12]?.pressed?'ArrowUp':pad.buttons[13]?.pressed?'ArrowDown':pad.buttons[14]?.pressed?'ArrowLeft':pad.buttons[15]?.pressed?'ArrowRight':pad.buttons[0]?.pressed?'Enter':pad.buttons[1]?.pressed?'Escape':'';

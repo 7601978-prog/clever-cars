@@ -62,6 +62,14 @@ jobs:
       - name: Test gameplay and progress
         if: github.event_name != 'pull_request'
         run: node tools/test-gameplay.cjs dist
+      - name: Verify recovery, round lifecycle and launch language
+        if: github.event_name != 'pull_request' && inputs.target != 'rollback'
+        run: |
+          node tools/test-progress-recovery.cjs dist
+          node tools/test-round-lifecycle.cjs dist
+          node tools/test-locale.cjs dist
+          node tools/test-numeric-remote.cjs dist
+          node tools/test-numeric-remote.cjs dist --modern
       - name: Publish staging
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
@@ -72,6 +80,13 @@ jobs:
       - name: Verify staging
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/funtech-smoke.mjs https://clever-cars-staging.7601978.workers.dev
+      - name: Verify launch language on staging
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'rollback'
+        env:
+          CLEVER_CARS_URL: https://clever-cars-staging.7601978.workers.dev
+        run: |
+          node tools/test-locale.cjs dist
+          node tools/test-numeric-remote.cjs dist
       - name: Verify legacy TV on staging
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: node tools/funtech-legacy-smoke.mjs https://clever-cars-staging.7601978.workers.dev clever-cars
@@ -95,6 +110,13 @@ jobs:
       - name: Verify production
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         run: node tools/funtech-smoke.mjs https://clever-cars.7601978.workers.dev
+      - name: Verify launch language on production
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging' && inputs.target != 'rollback'
+        env:
+          CLEVER_CARS_URL: https://clever-cars.7601978.workers.dev
+        run: |
+          node tools/test-locale.cjs dist
+          node tools/test-numeric-remote.cjs dist
       - name: Verify legacy TV on production
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && inputs.target != 'staging'
         run: node tools/funtech-legacy-smoke.mjs https://clever-cars.7601978.workers.dev clever-cars
