@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script>/* The FUNTECH frame talks to the game through the portal SDK. Opened on its own, the game does not need it. */
+if(window.parent!==window&&/(^|\.)funtech\.kz$/.test(location.hostname)){var ftSdk=['/__funtech/sdk-v1','js'].join('.');document.write('<script src="'+ftSdk+'"><\/script>')}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
 <title>Машинки-умники</title>
 <meta name="description" content="Логическая игра с машинками для детей 3–6 лет: цвета, тени, размеры, счёт.">
@@ -75,7 +77,7 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 .tile b{font-size:21px;font-weight:900;line-height:1.1}
 .tile small{font-size:15px;opacity:.75}
 .tile .lvl{position:absolute;top:-8px;right:-6px;background:var(--accent);color:#fff;font-weight:900;font-size:18px;min-width:40px;height:40px;padding:0 10px;border-radius:999px;display:grid;place-items:center;box-shadow:0 3px 0 #a3241a}
-.tile.new:after{content:"NEW";position:absolute;top:-8px;left:-6px;background:var(--ok);color:#fff;font-weight:900;font-size:13px;padding:3px 9px;border-radius:999px}
+.tile.new:after{content:attr(data-new);position:absolute;top:-8px;left:-6px;background:var(--ok);color:#fff;font-weight:900;font-size:13px;padding:3px 9px;border-radius:999px}
 .tile.gar{background:var(--sky)}
 .tile.gar .pic{gap:2px}
 .tile .bar{height:12px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
@@ -216,7 +218,7 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
 .achc{background:var(--card);border-radius:22px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .achc .medal{width:86px}
-.achc b{font-size:17px;font-weight:900;line-height:1.15}.achc small{font-size:13px;opacity:.7;line-height:1.2}
+.achc b{font-size:17px;font-weight:900;line-height:1.15}.achc small{font-size:14px;opacity:.8;line-height:1.2}
 .achc.lock{opacity:.45}
 .achc.lock .medal{filter:grayscale(1)}
 .parade{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:25;pointer-events:none}
@@ -467,6 +469,33 @@ html.legacy-tv .win .prizebox .veh,html.legacy-tv .win .cup{width:28vh;max-width
 html.legacy-tv .win .prizebox .rays{display:none}
 html.legacy-tv .win .row{margin-top:8px}
 html.legacy-tv .win .row button{margin:0 6px}
+/* Lands from level 10. In the dark theme the page stays dark, only the picture above the road changes. */
+:root[data-world=night],:root[data-world=space]{color-scheme:dark;--bg:#1b2350;--ink:#fff7e0;--card:#27306a;--sky:#2f3c86;--road:#141833;--line:#fff7e0;--h1:#232c62;--h2:#2a3473;--h3:#1f285a;--tr:#34408a;--cl:rgba(255,255,255,.12);--rays:rgba(255,255,255,.05);--rd:rgba(0,0,0,.25)}
+:root[data-world=space]{--bg:#221740;--card:#3a2a6b;--sky:#472a78;--h1:#33225e;--h2:#3d2a70;--h3:#2b1c52;--tr:#54409a}
+@media(prefers-color-scheme:light){
+:root:not([data-theme=dark])[data-world=winter]{--bg:#c4e3f8;--card:#fff;--sky:#e4f3fd;--h1:#e9f4fc;--h2:#f7fbff;--h3:#d8ebf9;--tr:#8fc0ab;--cl:rgba(255,255,255,.9);--rays:rgba(255,255,255,.4)}
+:root:not([data-theme=dark])[data-world=desert]{--bg:#ffcb85;--ink:#4a2411;--line:#4a2411;--card:#fff3dd;--sky:#ffe0ad;--h1:#eda356;--h2:#dd8a3c;--h3:#f7bd7c;--tr:#7aa35a}
+}
+.tilt{margin:0 auto}
+.opt.shade{background:#fff8e6}/* a dark shadow stays visible in the dark theme and in the night lands */
+.qbox{background:var(--card)}
+@media(max-width:560px){.stage{padding-left:8px;padding-right:8px}.scene{gap:3px;padding:0}.qbox{flex:1}}
+@media(orientation:portrait){.opts.pairs{grid-template-columns:repeat(var(--m),minmax(0,1fr))}.wrap:has(>.ask)>.opts.pairs{grid-auto-rows:auto;align-content:center}}
+.stop .wd{position:absolute;top:-10px;left:-4px;font-style:normal;font-size:22px;line-height:1;z-index:2;pointer-events:none}
+/* small phones: the car's road takes its own line, so the buttons, the level and the streak all fit */
+@media(max-width:400px){
+ .top{gap:6px}
+ .top.play{flex-wrap:wrap;row-gap:4px}
+ .top.play>.ibtn{width:48px;height:48px}
+ .play>.lvtag{margin-right:auto}
+ .play>.lvtag,.play>.streak{font-size:15px;padding:4px 8px;white-space:nowrap}
+ .play>.track{order:9;flex:1 0 100%;height:36px;margin:0}
+}
+/* leaving for the portal in the middle of a task: hold the house */
+#ft-native-home.hold{position:relative!important;overflow:visible}
+#ft-native-home.hold:after{content:"";position:absolute;top:-6px;right:-6px;bottom:-6px;left:-6px;border-radius:50%;border:5px solid var(--accent);animation:holdring 1.5s linear both}
+@keyframes holdring{from{transform:scale(1.7);opacity:.2}to{transform:scale(1);opacity:1}}
+.holdtip{position:fixed;top:calc(74px + env(safe-area-inset-top,0px));left:12px;right:12px;margin:0 auto;max-width:360px;z-index:60;background:var(--ink);color:var(--bg);font-weight:900;font-size:19px;line-height:1.25;text-align:center;padding:12px 16px;border-radius:18px;pointer-events:none}
 html.legacy-tv .win .go{display:flex;align-items:center;justify-content:center;width:14vh;height:14vh;min-width:64px;min-height:64px;max-width:120px;max-height:120px}
 
 </style>
@@ -507,7 +536,7 @@ const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
 /* ---------- drawings ---------- */
 function veh(type,col,shadow,flip){return `<img src="img/${type}_${shadow?'shadow':(col&&col.k)||'red'}.webp" alt="" draggable="false" decoding="async" loading="${viewScreen==='home'?'lazy':'eager'}"${flip?' class="flip"':''}>`}
 const sized=(s,inner)=>`<div class="sz"><div style="width:${s*100}%">${inner}</div></div>`;
-const garage=c=>`<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="16" y="38" width="88" height="60" rx="4" fill="#f4efe2"/><polygon points="6,44 60,6 114,44" fill="${c}"/><rect x="30" y="54" width="60" height="44" rx="4" fill="${c}"/>${[64,74,84].map(y=>`<rect x="34" y="${y}" width="52" height="3" fill="#000" opacity=".18"/>`).join('')}<circle cx="60" cy="30" r="7" fill="#f4efe2"/></svg>`;
+const garage=(c,look)=>`<svg viewBox="0 0 120 100" aria-hidden="true"><rect x="16" y="38" width="88" height="60" rx="4" fill="#f4efe2"/><polygon points="6,44 60,6 114,44" fill="${look==='door'||look==='flag'?'#7d8798':c}"/><rect x="30" y="54" width="60" height="44" rx="4" fill="${look==='roof'||look==='flag'?'#a9b2c1':c}"/>${look==='flag'?`<rect x="92" y="2" width="4" height="40" fill="#5a6478"/><path d="M92 2H54l8 13-8 13h38z" fill="${c}" stroke="#fff" stroke-width="2"/>`:''}${[64,74,84].map(y=>`<rect x="34" y="${y}" width="52" height="3" fill="#000" opacity=".18"/>`).join('')}<circle cx="60" cy="30" r="7" fill="#f4efe2"/></svg>`;
 const star=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21.1l1.4-7L2 9.3l7-.8z" fill="${on?'#ffb400':'none'}" stroke="${on?'#c47f00':'currentColor'}" stroke-width="1.6" stroke-linejoin="round" opacity="${on?1:.4}"/></svg>`;
 const ICON={
  home:'<svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" fill="currentColor"/></svg>',
@@ -525,7 +554,21 @@ const cup=`<svg viewBox="0 0 200 170" aria-hidden="true"><path d="M50 20h100v40a
 const cloud=(y,s,c)=>`<g class="cloud ${c}"><g transform="translate(0 ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="28" ry="12" fill="#fff" opacity=".95"/><circle cx="-11" cy="-8" r="12" fill="#fff"/><circle cx="9" cy="-12" r="15" fill="#fff"/></g></g>`;
 const tree=(x,y,s,c='#2fb55a')=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-6" width="8" height="26" rx="3" fill="#8a5a3b"/><circle cx="0" cy="-22" r="20" fill="${c}"/><circle cx="-10" cy="-14" r="12" fill="${c}"/><circle cx="11" cy="-13" r="12" fill="${c}"/><circle cx="-5" cy="-28" r="6" fill="#fff" opacity=".25"/></g>`;
 const flower=(x,y,c)=>`<g transform="translate(${x} ${y})"><circle r="4" cx="-4" fill="${c}"/><circle r="4" cx="4" fill="${c}"/><circle r="4" cy="-4" fill="${c}"/><circle r="4" cy="4" fill="${c}"/><circle r="3" fill="#ffd23f"/></g>`;
-function scenery(gi){
+/* The lands of level 10 and further: their own sky and ground instead of the mini-game's scenery */
+function land(w){
+  const dots=(n,f)=>[...Array(n)].map((_,i)=>f((i*73+17)%400,(i*47+9)%150,i)).join('');
+  const stars=dots(26,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${i%3?1.5:2.6}" fill="#fff" opacity="${i%2?.65:1}"/>`);
+  const cactus=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})" fill="#3f9152"><rect x="-6" y="-50" width="12" height="56" rx="6"/><path d="M-6-16h-10v-16" fill="none" stroke="#3f9152" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6-24h10v-14" fill="none" stroke="#3f9152" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const sky=(a,b)=>`<rect width="400" height="200" fill="${a}"/><rect y="70" width="400" height="130" fill="${b}" opacity=".35"/><rect y="120" width="400" height="80" fill="${b}" opacity=".45"/>`;
+  return ['',
+    sky('#141a4a','#4453a8')+stars+`<circle cx="330" cy="46" r="24" fill="#fff4c2"/><circle cx="342" cy="40" r="22" fill="#141a4a"/><path d="M-20 200Q90 140 200 175T420 160V200Z" fill="#263077"/>`+tree(60,182,.9,'#2f5d6e')+tree(330,184,1.1,'#2f5d6e'),
+    sky('#9fd0f2','#f2faff')+'<circle cx="340" cy="42" r="22" fill="#fff3c4"/><path d="M-20 200Q80 120 190 165T420 145V200Z" fill="#dcecf7"/><path d="M-20 200Q120 160 240 180T420 170V200Z" fill="#fff"/>'+tree(70,176,1.1,'#5fa58a')+tree(320,180,.9,'#5fa58a')+'<path d="M52 146q18-22 36 0z" fill="#fff"/><path d="M305 158q15-18 30 0z" fill="#fff"/>'+dots(30,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${i%3?2:3.2}" fill="#fff"/>`),
+    sky('#ffb469','#ffe9bd')+'<circle cx="320" cy="48" r="28" fill="#ff7a3d"/><path d="M-20 200Q80 130 200 168T420 150V200Z" fill="#eda356"/><path d="M-20 200Q140 160 260 182T420 172V200Z" fill="#dd8a3c"/>'+cactus(60,184,1)+cactus(345,186,.8)+cactus(110,190,.55),
+    sky('#0e1036','#472a78')+stars+'<g transform="translate(320 52)"><circle r="24" fill="#f5a04a"/><path d="M-22-8q22 8 44 0M-23 6q23 8 46 0" stroke="#d97b2a" stroke-width="4" fill="none"/><ellipse rx="40" ry="9" fill="none" stroke="#ffe0a8" stroke-width="4" transform="rotate(-18)"/></g><circle cx="70" cy="50" r="12" fill="#7fd1ff"/><path d="M-20 200Q120 150 230 176T420 166V200Z" fill="#8c90b5"/><ellipse cx="90" cy="184" rx="20" ry="5" fill="#6d7199"/><ellipse cx="300" cy="186" rx="26" ry="6" fill="#6d7199"/>'
+  ][w];
+}
+function scenery(gi,w){
+  if(w)return `<div class="scenery" aria-hidden="true"><svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice">${land(w)}</svg></div>`;
   const TH=[
    {a:'#7cc8ff',b:'#d4f0ff',sun:'#ffd23f'},{a:'#ff9a6b',b:'#ffe0a8',sun:'#ff6b3d'},{a:'#8fd6ff',b:'#e6f7ff',sun:'#ffd23f'},
    {a:'#9fe0ff',b:'#f0fbff',sun:'#ffc93f'},{a:'#86d0ff',b:'#dff4ff',sun:'#ffd23f'},{a:'#5ec8f2',b:'#c9f1ff',sun:'#ffcf3a'},{a:'#1b2462',b:'#3e4aa8',sun:'#fff4c2'}][gi%7];
@@ -546,7 +589,7 @@ const GIFT=`<svg viewBox="0 0 200 200" aria-hidden="true"><g class="box"><rect x
 const RAYS=`<svg class="rays" viewBox="-50 -50 100 100" aria-hidden="true">${[...Array(12)].map((_,i)=>`<path d="M0 0L${(50*Math.cos(i*Math.PI/6-.13)).toFixed(1)} ${(50*Math.sin(i*Math.PI/6-.13)).toFixed(1)}L${(50*Math.cos(i*Math.PI/6+.13)).toFixed(1)} ${(50*Math.sin(i*Math.PI/6+.13)).toFixed(1)}Z" fill="#fff6b0" opacity=".8"/>`).join('')}<circle r="22" fill="#fff6b0" opacity=".6"/></svg>`;
 
 /* ---------- sound and voice ---------- */
-let sound=true,ac;
+let sound=true,hush=false,ac;
 try{sound=localStorage.getItem('mm-sound')!=='0'}catch(e){}
 /* iPhone (iOS 17+): Web Audio is muted by the side silent switch unless the page asks for "playback". The voice reads every
    task to a child who may not read yet, so the game must be heard; the game's own sound button still turns it off. */
@@ -622,7 +665,7 @@ function say(txt){
   speak(txt);
 }
 function speak(txt){
-  if(paused||!sound)return;
+  if(paused||!sound||hush)return;
   try{const s=window.speechSynthesis;if(!s)return;s.cancel();const L=I18N[lang].voice,vs=s.getVoices(),v=vs.find(v=>v.lang.toLowerCase().startsWith(L));
     if(!v&&vs.length&&L==='kk')return;const u=new SpeechSynthesisUtterance(txt);u.lang={ru:'ru-RU',kk:'kk-KZ',en:'en-US'}[L];u.rate=.92;u.pitch=1.15;if(v)u.voice=v;s.speak(u)}catch(e){}
 }
@@ -644,7 +687,7 @@ ru:{voice:'ru',title:'Машинки-умники',intro:'Весёлые зад�
  garage:'Мой гараж',garHint:'Проходи уровни, чтобы собрать все машинки.',mapSay:n=>`Уровень ${n}. Поехали!`,
  col:{red:['красный','красная'],blue:['синий','синяя'],yellow:['жёлтый','жёлтая'],green:['зелёный','зелёная'],orange:['оранжевый','оранжевая'],purple:['фиолетовый','фиолетовая']},
  vname:(t,c)=>({car:c[1]+' машина',truck:c[0]+' грузовик',bus:c[0]+' автобус',tractor:c[0]+' трактор'})[t],
- lvShort:'Ур.',tapGift:'Нажми на подарок!',awards:'Награды',newAward:'Новая награда!',combo:n=>`${n} подряд!`,parade:'Парад!',gdesc:g=>`Пройди 5 уровней в игре «${g}»`,
+ fresh:'Новое',holdHome:'Подержи домик, чтобы выйти',lvShort:'Ур.',tapGift:'Нажми на подарок!',awards:'Награды',newAward:'Новая награда!',combo:n=>`${n} подряд!`,parade:'Парад!',gdesc:g=>`Пройди 5 уровней в игре «${g}»`,
  ach:{first:['Первый заезд','Пройди первый уровень'],perfect:['Снайпер','Пройди уровень без ошибок'],streak5:['Огонь!','5 правильных ответов подряд'],streak10:['Молния','10 правильных ответов подряд'],
   g_color:['Знаток цветов'],g_shadow:['Повелитель теней'],g_size:['Великан и кроха'],g_next:['Мастер рядов'],g_odd:['Зоркий глаз'],g_count:['Считалочка'],g_memory:['Супер-память'],
   all7:['Путешественник','Сыграй во все 7 игр'],cars6:['Мой автопарк','Собери 6 машинок'],cars12:['Большой гараж','Собери 12 машинок'],cars24:['Коллекционер','Собери все 24 машинки'],stars30:['Звездочёт','Собери 30 звёзд'],lvl10:['Чемпион','Дойди до 10 уровня в любой игре']},
@@ -666,7 +709,7 @@ kk:{voice:'kk',title:'Ақылды көліктер',intro:'3–6 жастағы
  garage:'Менің гаражым',garHint:'Барлық көлікті жинау үшін деңгейлерден өт.',mapSay:n=>`${n}-деңгей. Кеттік!`,
  col:{red:['қызыл'],blue:['көк'],yellow:['сары'],green:['жасыл'],orange:['қызғылт сары'],purple:['күлгін']},
  vname:(t,c)=>c[0]+' '+({car:'жеңіл көлік',truck:'жүк көлігі',bus:'автобус',tractor:'трактор'})[t],
- lvShort:'Дең.',tapGift:'Сыйлықты бас!',awards:'Марапаттар',newAward:'Жаңа марапат!',combo:n=>`Қатарынан ${n}!`,parade:'Шеру!',gdesc:g=>`«${g}» ойынында 5 деңгейден өт`,
+ fresh:'Жаңа',holdHome:'Шығу үшін үйшікті басып тұр',lvShort:'Дең.',tapGift:'Сыйлықты бас!',awards:'Марапаттар',newAward:'Жаңа марапат!',combo:n=>`Қатарынан ${n}!`,parade:'Шеру!',gdesc:g=>`«${g}» ойынында 5 деңгейден өт`,
  ach:{first:['Алғашқы сапар','Бірінші деңгейден өт'],perfect:['Мерген','Деңгейден қатесіз өт'],streak5:['Отты!','Қатарынан 5 дұрыс жауап'],streak10:['Найзағай','Қатарынан 10 дұрыс жауап'],
   g_color:['Түстер білгірі'],g_shadow:['Көлеңкелер шебері'],g_size:['Алып пен кішкентай'],g_next:['Қатар шебері'],g_odd:['Қырағы көз'],g_count:['Санағыш'],g_memory:['Мықты зерде'],
   all7:['Саяхатшы','Барлық 7 ойынды ойна'],cars6:['Менің автопаркім','6 көлік жина'],cars12:['Үлкен гараж','12 көлік жина'],cars24:['Коллекционер','Барлық 24 көлікті жина'],stars30:['Жұлдызшы','30 жұлдыз жина'],lvl10:['Чемпион','Кез келген ойында 10-деңгейге жет']},
@@ -688,7 +731,7 @@ en:{voice:'en',title:'Clever Cars',intro:'Fun logic puzzles for kids aged 3 to 6
  garage:'My garage',garHint:'Beat levels to collect all the cars.',mapSay:n=>`Level ${n}. Let's go!`,
  col:{red:['red'],blue:['blue'],yellow:['yellow'],green:['green'],orange:['orange'],purple:['purple']},
  vname:(t,c)=>c[0]+' '+t,
- lvShort:'Lv',tapGift:'Tap the present!',awards:'Awards',newAward:'New award!',combo:n=>`${n} in a row!`,parade:'Parade!',gdesc:g=>`Beat 5 levels in “${g}”`,
+ fresh:'New',holdHome:'Hold the house to leave',lvShort:'Lv',tapGift:'Tap the present!',awards:'Awards',newAward:'New award!',combo:n=>`${n} in a row!`,parade:'Parade!',gdesc:g=>`Beat 5 levels in “${g}”`,
  ach:{first:['First ride','Beat your first level'],perfect:['Sharpshooter','Beat a level with no mistakes'],streak5:['On fire!','5 right answers in a row'],streak10:['Lightning','10 right answers in a row'],
   g_color:['Colour expert'],g_shadow:['Shadow master'],g_size:['Giant and tiny'],g_next:['Pattern master'],g_odd:['Eagle eye'],g_count:['Counting star'],g_memory:['Super memory'],
   all7:['Explorer','Play all 7 games'],cars6:['My fleet','Collect 6 cars'],cars12:['Big garage','Collect 12 cars'],cars24:['Collector','Collect all 24 cars'],stars30:['Star catcher','Collect 30 stars'],lvl10:['Champion','Reach level 10 in any game']},
@@ -718,67 +761,119 @@ const GAMES=[
 ];
 const roundsOf=g=>g.rounds||5;
 
-function makeRound(id,L,r){
+/* The cars that can stand in the gap of a row: one for every repeating unit of 2 to 4 cars that fits the visible cars.
+   null means that a unit fits, but nothing in the row shows what it puts in the gap. One value = one right answer. */
+function rowAnswers(row,gap){
+  const out=new Set();
+  for(let p=2;p<=4;p++){
+    let fits=true,value=null;
+    for(let i=0;i+p<row.length;i++)for(let j=i+p;j<row.length;j+=p)if(i!==gap&&j!==gap&&row[i]!==row[j])fits=false;
+    if(!fits)continue;
+    for(let i=gap%p;i<row.length;i+=p)if(i!==gap)value=row[i];
+    out.add(value);
+  }
+  return out;
+}
+/* A level never repeats one task more than twice, nor twice in a row while another one can be found. */
+let sigs=[];
+function newRound(id,L,r){
+  let made;
+  for(let n=0;n<40;n++){
+    made=makeRound(id,L,r,n>0);
+    if(!made.sig||sigs.filter(x=>x===made.sig).length<2&&(n>=30||sigs[r-1]!==made.sig))break;
+  }
+  if(made.sig)sigs[r]=made.sig;
+  return made;
+}
+/* From level 10 the road leads to a new land every three levels. */
+const WORLDS=[['','' ],['night','🌙'],['winter','❄️'],['desert','🌵'],['space','🚀']];
+const worldOf=L=>L<10?0:1+Math.floor((L-10)/3)%4;
+function setWorld(L){const w=WORLDS[worldOf(L)][0],e=document.documentElement;if(w)e.setAttribute('data-world',w);else e.removeAttribute('data-world')}
+function makeRound(id,L,r,again){
   const T=t();
   if(id==='color'){
-    const k=clamp(2+Math.floor((L-1)/2)+(r>=3?1:0),2,6),cols=sample(COLORS,k),tc=cols[0],type=pick(TYPES);
-    return{say:T.color,scene:`<div class="one" id="hero">${veh(type,tc)}</div>`,
-      opts:shuffle(cols).map(c=>({svg:garage(c.c),key:c.k})),answer:tc.k,anim:'garage'};
+    const k=L>=10?6:clamp(2+Math.floor((L-1)/2)+(r>=3?1:0),2,6),cols=sample(COLORS,k),tc=cols[0],type=pick(TYPES);
+    /* from level 10 less and less of the garage carries the colour: the roof, the door, a flag */
+    const look=L>=19?pick(['roof','door','flag']):L>=16?'flag':L>=13?'door':L>=10?'roof':'';
+    return{say:T.color,scene:`<div class="one" id="hero">${veh(type,tc)}</div>`,sig:tc.k,
+      opts:shuffle(cols).map(c=>({svg:garage(c.c,look),key:c.k})),answer:tc.k,anim:'garage'};
   }
   if(id==='shadow'){
     const k=clamp(2+Math.floor((L-1)/2)+(r>=3?1:0),2,4),types=sample(TYPES,k),col=pick(COLORS);
     const heroFlip=L>=6&&Math.random()<.5,trap=L>=4&&(r%2===1||L>=7);
-    let opts=types.map(ty=>({svg:veh(ty,0,1,heroFlip),key:ty}));
-    if(trap)opts[opts.length-1]={svg:veh(types[0],0,1,!heroFlip),key:'mirror'};
-    if(trap&&k===2)opts.push({svg:veh(types[1],0,1,heroFlip),key:types[1]});
-    return{say:T.shadow,scene:`<div class="one">${veh(types[0],col,0,heroFlip)}</div>`,opts:shuffle(opts),answer:types[0]};
+    /* from level 13 the shadows stand on a slope, from 16 they differ in size: only the shape and the direction count */
+    const tilt=L>=13?()=>pick([-12,-7,7,12]):()=>0,size=L>=16?()=>pick([.62,.8,1]):()=>1;
+    const shade=(ty,flip)=>{const a=tilt(),z=size(),v=veh(ty,0,1,flip);return a||z<1?`<div class="tilt" style="width:${z*100}%;transform:rotate(${a}deg)">${v}</div>`:v};
+    let opts=types.map(ty=>({svg:shade(ty,heroFlip),key:ty}));
+    if(trap)opts[opts.length-1]={svg:shade(types[0],!heroFlip),key:'mirror'};
+    if(trap&&k===2)opts.push({svg:shade(types[1],heroFlip),key:types[1]});
+    /* from level 10 six shadows: every other car looks both ways */
+    if(L>=10)opts=[{svg:shade(types[0],heroFlip),key:types[0]},{svg:shade(types[0],!heroFlip),key:'mirror'},
+      ...types.slice(1,3).flatMap(ty=>[{svg:shade(ty,heroFlip),key:ty},{svg:shade(ty,!heroFlip),key:ty}])];
+    return{say:T.shadow,scene:`<div class="one">${veh(types[0],col,0,heroFlip)}</div>`,opts:shuffle(opts).map(o=>({...o,cls:'shade'})),answer:types[0],sig:types[0],...(opts.length===6?{cols:3,mcols:2}:{})};
   }
   if(id==='size'){
     let kind,n;
     if(L<=2){kind=r%2?'small':'big';n=L===1?(r<3?2:3):3}
     else if(L===3){kind=r<4?(r%2?'small':'big'):'asc';n=r<4?4:3}
     else{kind=r%2===0?(L>=6&&r===4?'desc':'asc'):(r===1?'big':'small');n=kind==='asc'||kind==='desc'?Math.min(5,3+Math.floor((L-4)/2)):(L>=6?5:4)}
-    const pool=n<=3?[.42,.7,1]:n===4?[.38,.56,.78,1]:[.34,.5,.66,.83,1];
+    /* from level 10 the sizes come closer to each other, from 13 the cars also look different ways */
+    const pool=n<=3?[.42,.7,1]:n===4?(L>=10?[.52,.68,.84,1]:[.38,.56,.78,1]):L>=10?[.44,.58,.72,.86,1]:[.34,.5,.66,.83,1];
     const sizes=sample(pool,n),mixed=L>=7,type=pick(TYPES),col=pick(COLORS);
-    const opts=shuffle(sizes).map(s=>({svg:sized(s,veh(mixed?pick(TYPES):type,mixed?pick(COLORS):col)),key:String(s)}));
+    const opts=shuffle(sizes).map(s=>({svg:sized(s,veh(mixed?pick(TYPES):type,mixed?pick(COLORS):col,0,L>=13&&Math.random()<.5)),key:String(s)}));
+    const sig=kind+n+type;
     const asc=sizes.slice().sort((a,b)=>a-b).map(String);
-    if(kind==='big')return{say:T.big,opts,kind,answer:asc[asc.length-1]};
-    if(kind==='small')return{say:T.small,opts,kind,answer:asc[0]};
-    if(kind==='desc')return{say:T.desc,opts,kind,order:asc.slice().reverse()};
-    return{say:T.order,opts,kind,order:asc};
+    if(kind==='big')return{say:T.big,sig,opts,kind,answer:asc[asc.length-1]};
+    if(kind==='small')return{say:T.small,sig,opts,kind,answer:asc[0]};
+    if(kind==='desc')return{say:T.desc,sig,opts,kind,order:asc.slice().reverse()};
+    return{say:T.order,sig,opts,kind,order:asc};
   }
   if(id==='next'){
-    const PAT=[['AB','AB','AB','AB','AB'],['AB','AB','ABC','AB','ABC'],['ABC','AAB','ABC','AAB','ABC'],['AAB','ABB','ABC','AAB','ABB'],['ABB','AABB','ABC','AAB','AABB']];
-    const unit=L<=5?PAT[L-1][r]:pick(['ABC','AAB','ABB','AABB','AABC','ABCC']);
-    const byType=(L>=3&&r===4)||(L>=5&&r%2===1)||(L>=6&&Math.random()<.5);
-    const len=Math.min(6,unit.length*2+(L>=4?1:0));
-    const used=[...new Set(unit)],nOpt=L===1?used.length:Math.min(4,used.length+1),letters='ABCD'.slice(0,nOpt).split('');
-    const cols=sample(COLORS,4),types=sample(TYPES,4),fc=pick(COLORS),ft=pick(['car','car','truck','bus']);
-    const el=ch=>{const i='ABCD'.indexOf(ch);return byType?veh(types[i],fc):veh(ft,cols[i])};
-    let seq='';for(let i=0;i<len;i++)seq+=unit[i%unit.length];
-    const mid=L>=8&&r>=2;let scene,ans;
-    if(mid){const mi=1+rnd(len-2);ans=seq[mi];scene=seq.split('').map((ch,i)=>i===mi?`<div class="qbox" id="qbox">?</div>`:`<div class="seq">${el(ch)}</div>`).join('')}
-    else{ans=unit[len%unit.length];scene=seq.split('').map(ch=>`<div class="seq">${el(ch)}</div>`).join('')+`<div class="qbox" id="qbox">?</div>`}
-    return{say:mid?T.gap:T.next,scene,opts:shuffle(letters).map(ch=>({svg:el(ch),key:ch})),answer:ans,anim:'fill',unitLen:unit.length};
+    /* what changes along the row: colour, type, from level 10 size, from 13 colour with type, from 16 direction */
+    const PAT=[['AB','AB-type','AB','AB-type','AAB'],['AB','ABC','AB-type','AAB','ABC'],['ABC','AAB','ABC-type','ABB','AAB'],['AAB','ABB','ABC','AAB-type','ABB'],['ABB','AABB-type','ABC','AAB-type','AABB']];
+    const plan=L<=5&&!again?PAT[L-1][r].split('-'):null;
+    let units=L===1?['AB','AAB']:L<=3?['AB','ABC','AAB']:L<=5?['ABC','AAB','ABB','AABB']:['ABC','AAB','ABB','AABB','AABC','ABCC'];
+    let by=plan?plan[1]||'color':L<3?pick(['color','type']):L<6?pick(['color','color','type']):pick(['color','type',...(L>=10?['size','size']:[]),...(L>=13?['pair','pair']:[]),...(L>=16?['dir','dir']:[])]);
+    if(by==='dir'||by==='size')units=units.filter(u=>!u.includes('C'));
+    const mid=L>=8&&r>=2;let unit,seq,gap,ans;
+    /* A gap is shown only when the visible cars leave one answer (rowAnswers); the plain ABC row always does. */
+    for(let n=0;;n++){
+      unit=plan&&!n?plan[0]:n<60?pick(units):units.includes('ABC')?'ABC':'AAB';
+      const shown=Math.min(6,unit.length*2+(L>=4?1:0)),len=mid?shown:shown+1;
+      gap=mid&&n<60?1+rnd(shown-2):len-1;
+      seq=[...Array(len)].map((_,i)=>unit[i%unit.length]);ans=seq[gap];
+      const fit=rowAnswers(seq,gap);
+      if(fit.size===1&&fit.has(ans))break;
+      if(n>=60)break;
+    }
+    const used=[...new Set(unit)],most=by==='dir'||by==='size'?2:4,nOpt=L===1?used.length:Math.min(most,used.length+1),letters='ABCD'.slice(0,nOpt).split('');
+    const cols=sample(COLORS,4),types=sample(TYPES,4),fc=pick(COLORS),ft=pick(['car','car','truck','bus']),sizes=shuffle([.55,1]);
+    const el=ch=>{const i='ABCD'.indexOf(ch);return by==='type'?veh(types[i],fc):by==='pair'?veh(types[i],cols[i]):by==='size'?sized(sizes[i],veh(ft,fc)):by==='dir'?veh(ft,fc,0,!!i):veh(ft,cols[i])};
+    const scene=seq.map((ch,i)=>i===gap?`<div class="qbox" id="qbox">?</div>`:`<div class="seq">${el(ch)}</div>`).join('');
+    return{say:mid?T.gap:T.next,scene,opts:shuffle(letters).map(ch=>({svg:el(ch),key:ch})),answer:ans,anim:'fill',unitLen:unit.length,row:seq,gap,sig:unit+by+(mid?gap:'')};
   }
   if(id==='odd'){
     const crits=L<=1?['color']:L<=3?['color','type']:L===4?['color','type','size']:['color','type','size','dir'];
-    const crit=L===4&&r>=3?'size':L===5&&r>=3?'dir':pick(crits);
-    const n=L<=2?3:L<=5?4:(r<3?4:5),odd=rnd(n),loose=L>=7;
-    const [c1,c2]=sample(COLORS,2),[t1,t2]=sample(TYPES,2);
-    const opts=[...Array(n)].map((_,i)=>{const o=i===odd;let ty=t1,co=c1,s=1,f=false;
-      if(crit==='color'){co=o?c2:c1;if(loose)ty=pick(TYPES)}
-      else if(crit==='type'){ty=o?t2:t1;if(loose)co=pick(COLORS)}
-      else if(crit==='size'){s=o?.55:1;if(loose)co=pick(COLORS)}
-      else{f=o;if(loose)co=pick(COLORS)}
-      return{svg:sized(s,veh(ty,co,0,f)),key:o?'odd':'same'+i}});
-    return{say:T.odd,opts,crit,answer:'odd'};
+    const crit=!again&&L===4&&r>=3?'size':!again&&L===5&&r>=3?'dir':pick(crits);
+    const n=L<=2?3:L<=5?4:L>=13&&r>=3?6:(r<3?4:5),odd=rnd(n);
+    const [c1,c2,c3]=sample(COLORS,3),[t1,t2,t3]=sample(TYPES,3);
+    /* The other features may differ too (from level 7, from 10 two at once), but each of their values is on at least two
+       cars. So only one car is the odd one, whatever the child looks at. */
+    const twos=()=>shuffle([0,0,1,1,...[...Array(n-4)].map(()=>rnd(2))]),other=shuffle(['color','type','size'].filter(k=>k!==crit)).slice(0,L>=10?2:L>=7?1:0);
+    const col=crit!=='color'&&other.includes('color')?twos().map(i=>i?c3:c1):null,typ=crit!=='type'&&other.includes('type')?twos().map(i=>i?t3:t1):null,siz=L>=10&&crit!=='size'&&other.includes('size')?twos().map(i=>i?.62:1):null;
+    const cars=[...Array(n)].map((_,i)=>{const o=i===odd;return{
+      color:(crit==='color'?(o?c2:c1):col?col[i]:c1).k,type:crit==='type'?(o?t2:t1):typ?typ[i]:t1,
+      size:crit==='size'?(o?.55:1):siz?siz[i]:1,dir:crit==='dir'&&o?1:0}});
+    const opts=cars.map((x,i)=>({svg:sized(x.size,veh(x.type,C(x.color),0,!!x.dir)),key:i===odd?'odd':'same'+i}));
+    return{say:T.odd,opts,crit,cars,odd,answer:'odd',sig:crit+odd,...(n===6?{cols:6,mcols:3}:{})};
   }
   if(id==='count'){
     const R=[[1,3],[1,4],[2,5],[2,6],[3,7]][L-1]||[3,10],nOpt=L===1?2:L<=4?3:4;
-    const filt=L>=6&&r>=3;let items=[],ans,q=T.count;
-    if(filt){const [tt,...rest]=sample(TYPES,3);ans=1+rnd(5);const others=1+rnd(4);
-      for(let i=0;i<ans;i++)items.push({s:veh(tt,pick(COLORS)),m:1});for(let i=0;i<others;i++)items.push({s:veh(pick(rest),pick(COLORS))});
+    const filt=L>=10?r>=1:L>=6&&r>=3;let items=[],ans,q=T.count;
+    /* from level 13 the cars look different ways, from 16 they differ in size: neither changes the count */
+    const one=ty=>{const v=veh(ty,pick(COLORS),0,L>=13&&Math.random()<.5);return L>=16?`<div class="tilt" style="width:${pick([68,84,100])}%">${v}</div>`:v};
+    if(filt){const [tt,...rest]=sample(TYPES,L>=10?4:3);ans=1+rnd(L>=13?7:5);const others=1+rnd(L>=13?3:4);
+      for(let i=0;i<ans;i++)items.push({s:one(tt),m:1});for(let i=0;i<others;i++)items.push({s:one(pick(rest))});
       items=shuffle(items);q=T.countT[tt]}
     else{ans=R[0]+rnd(R[1]-R[0]+1);const ty=L>=4?null:pick(TYPES),co=pick(COLORS);
       for(let i=0;i<ans;i++)items.push({s:veh(ty||pick(TYPES),L>=3?pick(COLORS):co),m:1})}
@@ -787,15 +882,17 @@ function makeRound(id,L,r){
     const w=items.length<=3?26:items.length<=6?21:16;
     const dots=n=>n<=10?`<span class="dotsn">${'<i></i>'.repeat(n)}</span>`:'';
     return{say:q,many:1,scene:items.map(it=>`<button class="cnt"${it.m?' data-m="1"':''} style="width:${w}%" aria-label="${T.opt}">${it.s}</button>`).join(''),
-      opts:nums.map(n=>({svg:`<b>${n}</b>${dots(n)}`,key:String(n),cls:'num'})),answer:String(ans),count:1};
+      opts:nums.map(n=>({svg:`<b>${n}</b>${dots(n)}`,key:String(n),cls:'num'})),answer:String(ans),count:1,sig:'n'+ans};
   }
   if(id==='memory'){
-    const pairs=[2,3,3,4,4,5][L-1]||6,pool=[];
+    const pairs=[2,3,3,4,4,5][L-1]||(L>=16&&!document.documentElement.classList.contains('legacy-tv')?8:6),pool=[];
     for(const ty of TYPES)for(const c of COLORS)pool.push([ty,c]);
+    /* from level 13 the same car facing left and facing right are two different pictures */
+    if(L>=13)for(const ty of TYPES)for(const c of COLORS)pool.push([ty,c,1]);
     let chosen;
-    if(L>=5){const ty=sample(TYPES,2);chosen=sample(pool.filter(p=>ty.includes(p[0])),pairs)}else chosen=sample(pool,pairs);
-    const cards=shuffle([...chosen,...chosen]).map(([ty,c])=>({svg:`<span class="face">${veh(ty,c)}</span><span class="back">${ICON.q}</span>`,key:ty+c.k,cls:'mem'}));
-    const n=cards.length,cols={4:4,6:3,8:4,10:5,12:4}[n],mcols={4:2,6:3,8:4,10:5,12:4}[n];
+    if(L>=5){const ty=sample(TYPES,L>=10&&pairs===6?1:2);chosen=sample(pool.filter(p=>ty.includes(p[0])),pairs)}else chosen=sample(pool,pairs);
+    const cards=shuffle([...chosen,...chosen]).map(([ty,c,f])=>({svg:`<span class="face">${veh(ty,c,0,f)}</span><span class="back">${ICON.q}</span>`,key:ty+c.k+(f||''),cls:'mem'}));
+    const n=cards.length,cols={4:4,6:3,8:4,10:5,12:4,16:8}[n],mcols={4:2,6:3,8:4,10:5,12:4,16:4}[n];
     return{say:T.memory,opts:cards,memory:1,cols,mcols,preview:L<=3};
   }
 }
@@ -823,7 +920,7 @@ function makeRound(id,L,r){
 /* ---------- state ---------- */
 const ALL=[];for(const c of COLORS)for(const ty of TYPES)ALL.push(ty+'_'+c.k);
 let P;
-const save=()=>{try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}};
+const save=()=>{try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}portal.save()};
 const lvOf=g=>P.lv[g.id]||1;
 let G=null,LV=1,R=0,cur=null,miss=0,step=0,busy=false,idle=null,viewScreen='home',lvMiss=0,streak=0;
 /* Difficulty follows the child inside a level: a round with two or more mistakes makes the next round one step easier
@@ -958,6 +1055,7 @@ const vk=k=>{const [ty,ck]=k.split('_');return veh(ty,C(ck))};
 function stopIdle(){cancelGameDelay(idle);idle=null}
 function enterScreen(next,carryAwards=false){
   screenGeneration++;
+  if(next!=='round'&&next!=='win')setWorld(0);
   for(const id of delayed.keys())cancelGameDelay(id);
   idle=null;kfSel=null;viewScreen=next;
   document.querySelectorAll('.burst,.fly,.praise,.conf,.toast,.parade').forEach(el=>el.remove());
@@ -968,7 +1066,7 @@ function enterScreen(next,carryAwards=false){
 function armIdle(){stopIdle();if(viewScreen!=='round'||!cur||cur.memory)return;idle=gameDelay(()=>{if(viewScreen!=='round'||busy)return;say(cur.say);const a=document.getElementById('again');if(a){a.classList.remove('ring');void a.offsetWidth;a.classList.add('ring')}armIdle()},12000)}
 
 function home(){
-  const lg=G?GAMES.indexOf(G):0;enterScreen('home');G=null;
+  const lg=G?GAMES.indexOf(G):0;if(viewScreen==='round'&&runSaved&&runSaved.o)keepRun(runSaved.r,false);enterScreen('home');G=null;
   document.title=t().title;document.documentElement.lang=lang;
   const got=P.garage.length,pct=Math.round(got/ALL.length*100);
   const show=P.garage.slice(-3),aw=P.ach.slice(-2).map(id=>ACH.find(a=>a.id===id));while(aw.length<2)aw.unshift({e:'?',c:'#9aa3b8'});while(show.length<3)show.unshift(null);
@@ -976,7 +1074,7 @@ function home(){
   <nav class="langs" aria-label="${t().lang}">${LANGS.map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===lang}">${n}</button>`).join('')}</nav>
   <section class="hero"><p>${t().intro}</p>
    <div class="lane"><div>${veh('car',C('red'))}</div><div>${veh('bus',C('yellow'))}</div><div>${veh('truck',C('blue'))}</div><div>${veh('tractor',C('green'))}</div></div><div class="lane2">${vk(P.garage[P.garage.length-1]||'bus_red')}</div><div class="asphalt"></div></section>
-  <section class="tiles">${GAMES.map((g,i)=>`<button class="tile${g.isNew&&!P.lv[g.id]?' new':''}" data-g="${i}" aria-label="${t().game}: ${t().games[i][0]}, ${t().level} ${lvOf(g)}"><span class="lvl" aria-hidden="true">${lvOf(g)}</span><div class="pic">${g.pic()}</div><b>${t().games[i][0]}</b><small>${t().games[i][1]}</small></button>`).join('')}
+  <section class="tiles">${GAMES.map((g,i)=>`<button class="tile${g.isNew&&!P.lv[g.id]?' new':''}" data-new="${t().fresh}" data-g="${i}" aria-label="${t().game}: ${t().games[i][0]}, ${t().level} ${lvOf(g)}"><span class="lvl" aria-hidden="true">${lvOf(g)}</span><div class="pic">${g.pic()}</div><b>${t().games[i][0]}</b><small>${t().games[i][1]}</small></button>`).join('')}
    <button class="tile gar" id="garage" aria-label="${t().garage}: ${got} ${t().of} ${ALL.length}"><div class="pic">${show.map(k=>`<div>${k?vk(k):veh('car',0,1)}</div>`).join('')}</div><b>${t().garage}</b><small>${got} / ${ALL.length}${P.gold?` · ★${P.gold}`:''}</small><div class="bar"><i style="width:${pct}%"></i></div></button>
    <button class="tile ach" id="awards" aria-label="${t().awards}: ${P.ach.length} ${t().of} ${ACH.length}"><div class="pic">${aw.map(a=>`<div>${medal(a)}</div>`).join('')}</div><b>${t().awards}</b><small>${P.ach.length} / ${ACH.length}</small><div class="bar"><i style="width:${Math.round(P.ach.length/ACH.length*100)}%"></i></div></button></section>
   <button class="tile" type="button" data-pwa-install hidden></button><p class="note">${t().note}</p>`;
@@ -986,11 +1084,11 @@ function home(){
 function map(gi){
   enterScreen('map');G=GAMES[gi];
   // First time in this mini-game: straight into level 1, no map step (PRD G-07). The map shows from the next visit.
-  if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){LV=1;R=0;lvMiss=0;adj=0;clean=0;round();return}
-  const curL=lvOf(G),start=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
+  if(lvOf(G)===1&&!Object.keys(P.st[G.id]||{}).length){start(1);return}
+  const curL=lvOf(G);setWorld(curL);const from=Math.floor((curL-1)/10)*10+1,carK=P.garage[P.garage.length-1]||'car_red';
   const stopH=l=>{const st=l<curL?'done':l===curL?'now':'lock';
-    return `<button class="stop ${st}" ${st==='lock'?'disabled':`data-lv="${l}"`} aria-label="${t().level} ${l}${st==='lock'?', '+t().locked:''}"><div class="car">${l===curL?`<div>${vk(carK)}</div>`:''}</div><span class="num">${st==='lock'?ICON.lock:l}</span>${st==='done'?`<span class="st">${[0,1,2].map(k=>`<span>${star(k<((P.st[G.id]||{})[l]||0))}</span>`).join('')}</span>`:''}</button>`};
-  const rows=[range(start,start+4),range(start+5,start+9)];
+    return `<button class="stop ${st}" ${st==='lock'?'disabled':`data-lv="${l}"`} aria-label="${t().level} ${l}${st==='lock'?', '+t().locked:''}"><div class="car">${l===curL?`<div>${vk(carK)}</div>`:''}</div><span class="num">${st==='lock'?ICON.lock:l}</span>${worldOf(l)&&worldOf(l)!==worldOf(l-1)?`<i class="wd" aria-hidden="true">${WORLDS[worldOf(l)][1]}</i>`:''}${st==='done'?`<span class="st">${[0,1,2].map(k=>`<span>${star(k<((P.st[G.id]||{})[l]||0))}</span>`).join('')}</span>`:''}</button>`};
+  const rows=[range(from,from+4),range(from+5,from+9)];
   app.innerHTML=`<div class="top">${homeBtn()}<h2 class="ttl">${t().games[gi][0]}</h2>${soundBtn()}</div>
   <section class="mapbox" aria-label="${t().map}">${rows.map((r,i)=>`<div class="mrow${i?' rev':''}">${r.map(stopH).join('')}</div>`).join('')}</section>
   <div class="playrow"><button class="go" data-lv="${curL}" aria-label="${t().play}: ${t().level} ${curL}">${ICON.play}</button></div>`;
@@ -998,17 +1096,36 @@ function map(gi){
   say(t().games[gi][0]+'. '+t().mapSay(curL));
 }
 
-function start(lv){LV=lv;R=0;lvMiss=0;adj=0;clean=0;round()}
+/* An unfinished level is kept, so a reload or a tap on the house costs no solved tasks. */
+const RUN_KEY='mm-run',RUN_REOPEN=30*60e3;
+let runSaved=null;
+function keepRun(r,open=true){runSaved={g:G.id,l:LV,r,m:lvMiss,a:adj,c:clean,s:sigs.slice(0,r),o:open,t:Date.now()};try{localStorage.setItem(RUN_KEY,JSON.stringify(runSaved))}catch(e){}}
+function dropRun(){runSaved=null;try{localStorage.removeItem(RUN_KEY)}catch(e){}}
+function loadRun(){
+  const v=storedProgress(RUN_KEY);if(!progressRecord(v))return null;
+  const g=GAMES.find(x=>x.id===v.g);
+  if(!g||!validLevel(v.l)||v.l>lvOf(g)||!Number.isInteger(v.r)||v.r<1||v.r>=roundsOf(g))return null;
+  return{g:g.id,l:v.l,r:v.r,m:Number.isFinite(v.m)&&v.m>=0?v.m:0,a:clamp(v.a|0,-2,1),c:clamp(v.c|0,0,2),
+    s:Array.isArray(v.s)?v.s.slice(0,v.r).map(String):[],o:v.o===true,t:Number(v.t)||0};
+}
+function start(lv){
+  LV=lv;R=0;lvMiss=0;adj=0;clean=0;sigs=[];
+  const v=runSaved;
+  if(v&&v.g===G.id&&v.l===lv&&v.r>0){R=v.r;lvMiss=v.m;adj=v.a;clean=v.c;sigs=v.s.slice()}
+  else if(lv<lvOf(G))portal.event('replay');
+  round();
+}
 function round(carryAwards=false){
   enterScreen('round',carryAwards);
-  cur=makeRound(G.id,effL(),R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
+  setWorld(LV);cur=newRound(G.id,effL(),R);miss=0;step=0;busy=false;cur.found=0;cur.open=[];cur.counted=0;
   const n=cur.opts.length,RN=roundsOf(G);
   const cols=cur.cols||n,mcols=cur.mcols||(n>=4?(n===5?3:2):n);
-  app.innerHTML=`<div class="top">${homeBtn()}
+  app.innerHTML=`<div class="top play">${homeBtn()}
    <span class="lvtag" aria-label="${t().level} ${LV}. ${t().task} ${R+1} ${t().of} ${RN}">${t().lvShort} ${LV}</span>${trackH()}<span class="streak" id="streak"${streak>=2?'':' hidden'}>🔥${streak}</span>${soundBtn()}</div>
   <div class="ask"><p>${cur.say}</p><button class="ibtn" id="again" aria-label="${t().repeat}">${ICON.talk}</button></div>
-  <div class="stage${cur.scene?'':' none'}">${cur.scene?scenery(GAMES.indexOf(G)):''}<div class="scene${cur.many?' many':''}">${cur.scene||''}</div><div class="asphalt" style="margin:-6px -16px 0"></div></div>
-  <div class="opts" style="--n:${cols};--m:${mcols}">${cur.opts.map((o,k)=>`<button class="opt${o.cls?' '+o.cls:''}" data-k="${k}" aria-label="${cur.memory?t().card:t().opt} ${k+1}">${o.svg}</button>`).join('')}</div>`;
+  <div class="stage${cur.scene?'':' none'}">${cur.scene?scenery(GAMES.indexOf(G),worldOf(LV)):''}<div class="scene${cur.many?' many':''}">${cur.scene||''}</div><div class="asphalt" style="margin:-6px -16px 0"></div></div>
+  <div class="opts${cur.memory?' pairs':''}" style="--n:${cols};--m:${mcols}">${cur.opts.map((o,k)=>`<button class="opt${o.cls?' '+o.cls:''}" data-k="${k}" aria-label="${cur.memory?t().card:t().opt} ${k+1}">${o.svg}</button>`).join('')}</div>`;
+  keepRun(R);
   say(cur.say);
   if(cur.preview){busy=true;const all=[...document.querySelectorAll('.opt.mem')];gameDelay(()=>{all.forEach(b=>b.classList.add('open'))},400);gameDelay(()=>{all.forEach(b=>b.classList.remove('open'));busy=false},2600)}
   kfocus('.opt');
@@ -1026,7 +1143,7 @@ function completeLevel(){
   if(first){P.lv[G.id]=LV+1;const left=ALL.filter(k=>!P.garage.includes(k));
     if(left.length){prize=pick(left);P.garage.push(prize)}else{P.gold=Math.min(Number.MAX_SAFE_INTEGER,P.gold+1);gold=true}}
   const awards=collectAchievements({perfect:lvMiss===0});
-  save();return {stars,prize,gold,awards};
+  save();portal.event('level_complete');return {stars,prize,gold,awards};
 }
 function showWinAwards(){
   const awards=winAwards;winAwards=[];announceAchievements(awards);
@@ -1086,7 +1203,8 @@ function acceptGood(){
   busy=true;stopIdle();adapt();
   if(cur.rm)streak=0;else streak++;
   const awards=collectAchievements();
-  const result=R+1>=roundsOf(G)?completeLevel():null;
+  const last=R+1>=roundsOf(G),result=last?completeLevel():null;
+  if(last)dropRun();else keepRun(R+1);
   if(!result&&awards.length)save();
   return {awards,result};
 }
@@ -1175,8 +1293,9 @@ app.addEventListener('click',e=>{
   if(b.id==='nextlv'){tone([392,523]);start(LV+1);return}
   if(b.dataset.lv){tone([392,523]);start(+b.dataset.lv);return}
   if(b.dataset.g!=null){tone([392,523]);map(+b.dataset.g);return}
-  if(b.classList.contains('cnt')){if(b.classList.contains('on')||busy)return;cur.counted++;b.classList.add('on');b.insertAdjacentHTML('beforeend',`<span class="badge">${cur.counted}</span>`);tone([440+cur.counted*60]);say(String(cur.counted));return}
+  if(b.classList.contains('cnt')){if(b.classList.contains('on')||busy)return;portal.event('first_move');cur.counted++;b.classList.add('on');b.insertAdjacentHTML('beforeend',`<span class="badge">${cur.counted}</span>`);tone([440+cur.counted*60]);say(String(cur.counted));return}
   if(b.classList.contains('opt')&&!busy){
+    portal.event('first_move');
     if(cur.memory){memTap(b);return}
     const o=cur.opts[+b.dataset.k];
     if(cur.order){
@@ -1189,11 +1308,85 @@ app.addEventListener('click',e=>{
     }else if(o.key===cur.answer)good(b);else bad(b);
   }
 });
+/* ---------- FUNTECH portal ----------
+   Without the portal SDK (the game opened on its own) every call here does nothing. */
+const portal=(()=>{
+  const S=window.FuntechSDK||null,session=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+  let on=false,loaded=false,timer=0,busyWrite=false,again=false,n=0;const sent={},waiting=[];
+  const quiet=f=>{try{const r=f();if(r&&r.catch)r.catch(()=>{});return r}catch(e){}};
+  function event(name){
+    if(!S)return;if(name==='first_move'&&sent.first)return;if(name==='first_move')sent.first=1;
+    const id=session+'-'+name+'-'+(++n);
+    if(on)quiet(()=>S.event(name,id));else waiting.push([name,id]);
+  }
+  function write(){
+    nativeClear(timer);timer=0;if(!loaded)return;
+    if(busyWrite){again=true;return}
+    busyWrite=true;
+    const done=()=>{busyWrite=false;if(again){again=false;write()}};
+    Promise.resolve().then(()=>S.saveProgress(P)).then(done,done);
+  }
+  function saveSoon(){if(loaded&&!timer)timer=nativeTimeout(write,500)}
+  /* Two devices: nothing earned on either of them is lost */
+  function merge(a,b){
+    const out=normalizeProgress(null);
+    out.garage=[...new Set([...a.garage,...b.garage])];out.ach=[...new Set([...a.ach,...b.ach])];out.gold=Math.max(a.gold,b.gold);
+    for(const {id} of GAMES){
+      out.lv[id]=Math.max(a.lv[id]||1,b.lv[id]||1);if(out.lv[id]===1)delete out.lv[id];
+      const x=a.st[id]||{},y=b.st[id]||{},st={};for(const k of [...Object.keys(x),...Object.keys(y)])st[k]=Math.max(x[k]||0,y[k]||0);
+      if(Object.keys(st).length)out.st[id]=st;
+    }
+    return normalizeProgress(out);
+  }
+  function received(data){
+    if(data!==null&&!progressRecord(data))return;
+    const before=JSON.stringify(P);
+    if(data)P=merge(P,normalizeProgress(data));
+    loaded=true;
+    if(JSON.stringify(P)!==before){try{localStorage.setItem('mm2',JSON.stringify(P))}catch(e){}if(viewScreen==='home')home()}
+    if(data?JSON.stringify(normalizeProgress(data))!==JSON.stringify(P):Object.keys(P.lv).length||P.ach.length)write();
+  }
+  function language(l){l=l==='kz'?'kk':l;if(!I18N[l]||l===lang)return;lang=l;if(viewScreen==='home')home()}
+  function volume(muted){hush=!!muted;if(hush){voStop();try{speechSynthesis.cancel()}catch(e){}}}
+  function connect(){
+    if(!S)return;
+    S.on('lang',language).on('volume',v=>volume(v&&v.muted))
+     .on('pause',v=>pause(v&&v.reason==='visibility'?'portal-hidden':'portal')).on('resume',v=>resume(v&&v.reason==='visibility'?'portal-hidden':'portal'))
+     .on('visibility',v=>{if(v&&typeof v.hidden==='boolean')(v.hidden?pause:resume)('portal-hidden')});
+    let ready=false;const sayReady=()=>{if(!ready){ready=true;quiet(()=>S.ready())}};
+    nativeTimeout(sayReady,3800);
+    quiet(()=>S.init({caps:['pause','visibility','volume','lang','progress','events','home']}).then(c=>{
+      on=true;sayReady();if(c){volume(c.muted);language(c.lang)}
+      event('session_start');for(const [name,id] of waiting.splice(0))quiet(()=>S.event(name,id));
+      if(c&&c.progress&&c.progress.enabled)return S.loadProgress().then(received);
+    }));
+  }
+  addEventListener('pagehide',()=>{if(timer)write()});
+  return{event,save:saveSoon,flush:()=>{if(timer)write()},connect};
+})();
+/* The portal's own house button stands next to the game's buttons. In the middle of a task a small child hits it by
+   accident, so there a touch has to be held; a mouse, a key and every other screen leave at once. */
+(()=>{
+  const HOLD=1500;let timer=0,touch=false,pass=false;
+  const target=e=>e.target.closest&&e.target.closest('#ft-native-home');
+  const guarded=()=>viewScreen==='round';
+  function release(b){nativeClear(timer);timer=0;b.classList.remove('hold')}
+  function tip(){document.querySelector('.holdtip')?.remove();const d=document.createElement('div');d.className='holdtip';d.setAttribute('role','status');d.textContent=t().holdHome;document.body.appendChild(d);nativeTimeout(()=>d.remove(),2200)}
+  document.addEventListener('pointerdown',e=>{const b=target(e);if(!b)return;touch=e.pointerType!=='mouse';if(!touch||!guarded())return;
+    b.classList.add('hold');nativeClear(timer);timer=nativeTimeout(()=>{release(b);touch=false;pass=true;b.click();pass=false},HOLD)},true);
+  for(const type of ['pointerup','pointercancel','pointerleave'])document.addEventListener(type,e=>{const b=document.getElementById('ft-native-home');if(b&&timer){release(b);tip()}},true);
+  document.addEventListener('contextmenu',e=>{if(target(e))e.preventDefault()},true);
+  document.addEventListener('click',e=>{if(!target(e))return;
+    if(!pass&&touch&&guarded()){touch=false;e.preventDefault();e.stopImmediatePropagation();return}
+    portal.flush()},true);
+})();
 function boot(d){
   if(d&&d.P)P=normalizeProgress(d.P);
   save();
   home();
-  if(d&&d.game!=null&&GAMES[d.game]){G=GAMES[d.game];LV=d.level||1;R=Math.min(d.round|0,roundsOf(G)-1);round()}
+  if(d&&d.game!=null&&GAMES[d.game]){G=GAMES[d.game];LV=d.level||1;R=Math.min(d.round|0,roundsOf(G)-1);sigs=[];round()}
+  else if((runSaved=loadRun())&&runSaved.o&&Math.abs(Date.now()-runSaved.t)<RUN_REOPEN){G=GAMES.find(g=>g.id===runSaved.g);start(runSaved.l)}
+  portal.connect();
 }
 window.claude?.hot?.snapshot?.(()=>({P,game:G&&viewScreen==='round'?GAMES.indexOf(G):null,level:LV,round:R}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});

@@ -33,6 +33,11 @@ const polyfill = [
   readFileSync(require.resolve("whatwg-fetch/dist/fetch.umd.js"), "utf8"), dom,
 ].join("\n;\n");
 parse(polyfill, { ecmaVersion: 5 });
+const polyfillLoader = 'if(!window.Promise||!window.fetch||!window.URLSearchParams||!window.Map||!window.Set||!window.Symbol||!Object.assign||!Object.entries||!Object.fromEntries||' +
+  '!Array.from||!Array.prototype.includes||!Array.prototype.flat||!Array.prototype.flatMap||!String.prototype.padStart||!window.Element||!Element.prototype.closest||!Element.prototype.append||' +
+  '!Element.prototype.replaceChildren||!window.KeyboardEvent||!("key" in KeyboardEvent.prototype)||!window.CSS||!CSS.supports||!CSS.supports("display","grid"))' +
+  'document.write(\'<script src="/funtech-tv-polyfills.js"><\\/script>\');';
+parse(polyfillLoader, { ecmaVersion: 5 });
 const polyfillPath = join(root, "funtech-tv-polyfills.js");
 writeFileSync(polyfillPath, polyfill);
 let files = 0;
@@ -41,9 +46,9 @@ for (const entry of readdirSync(root, { withFileTypes: true })) {
   const file = join(root, entry.name);
   let html = readFileSync(file, "utf8");
   // The script must precede all scripts, including a classic inline bootloader.
-  html = html.replace(/<head\b[^>]*>/i, '$&\n<script src="/funtech-tv-polyfills.js"></script>');
+  // Only old TV browsers get the polyfills: phones and computers must not download them.
+  html = html.replace(/<head\b[^>]*>/i, head => head + "\n<script>" + polyfillLoader + "</script>");
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (all, attrs, body) => {
-    if (attrs.includes("funtech-tv-polyfills.js")) return all;
     const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
     const module = /\btype\s*=\s*["']module["']/i.test(attrs);
     if (src) {

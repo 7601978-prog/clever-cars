@@ -78,6 +78,11 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     assert.equal(await damaged.page.locator('.track .ms.got').count(), 1);
     assert.deepEqual(await progress(damaged.page), normalized);
     await damaged.page.reload();
+    // A reload keeps the solved tasks: the level goes on from the second one.
+    await damaged.page.locator('#hero img').waitFor();
+    assert.equal(await damaged.page.locator('.track .ms.got').count(), 1);
+    await damaged.page.locator('#home').click();
+    await damaged.page.reload();
     await damaged.page.locator('.tile[data-g="0"]').waitFor();
     assert.deepEqual(await progress(damaged.page), normalized);
     assert.deepEqual(damaged.errors, []);
