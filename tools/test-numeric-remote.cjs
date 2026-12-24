@@ -59,12 +59,14 @@ function legacyCSS(text) {
       await page.waitForTimeout(100);
       // Use actual generated focus, no artificial focus or pointer activation.
       const press=(code,repeat=false)=>page.evaluate(({code,repeat})=>{
-        const e=new Event('keydown',{bubbles:true,cancelable:true});
-        Object.defineProperty(e,'key',{value:'Unidentified'});
-        Object.defineProperty(e,'keyCode',{value:code});
-        Object.defineProperty(e,'which',{value:code});
-        Object.defineProperty(e,'repeat',{value:repeat});
-        document.activeElement.dispatchEvent(e);
+        for(const type of ['keydown','keyup']){
+          const e=new Event(type,{bubbles:true,cancelable:true});
+          Object.defineProperty(e,'key',{value:'Unidentified',configurable:true});
+          Object.defineProperty(e,'keyCode',{value:code});
+          Object.defineProperty(e,'which',{value:code});
+          Object.defineProperty(e,'repeat',{value:repeat});
+          document.activeElement.dispatchEvent(e);
+        }
       },{code,repeat});
       const isFocused=selector=>page.evaluate(selector=>document.activeElement.matches(selector),selector);
       const activate=async selector=>{
@@ -80,6 +82,31 @@ function legacyCSS(text) {
         throw Error('Remote could not focus '+selector);
       };
       assert.ok(await isFocused('.tile[data-g="0"]'),'TV initial focus');
+      assert.ok(await isFocused('[data-ft-initial-focus]'), 'host can find the primary game action');
+      await page.evaluate(()=>{document.activeElement.blur();window.dispatchEvent(new Event('focus'))});
+      await page.waitForFunction(()=>document.activeElement.hasAttribute('data-ft-initial-focus'));
+      // Simulate the host polyfill, then ordinary Enter, without a synthetic click.
+      await page.evaluate(()=>{
+        window.addEventListener('keydown',e=>{
+          if(e.keyCode===13&&e.key==='Unidentified')Object.defineProperty(e,'key',{value:'Enter'});
+        },{capture:true,once:true});
+      });
+      await press(13);
+      await page.waitForTimeout(80);
+      assert.ok(await isFocused('.opt'),'normalized OK lands on an answer');
+      await press(461);
+      await page.waitForTimeout(80);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(80);
+      assert.ok(await isFocused('.opt'),'named Enter lands on an answer');
+      const count=await page.evaluate(()=>window.remoteClicks.length);
+      await page.keyboard.down('Enter');
+      await page.keyboard.down('Enter');
+      await page.keyboard.up('Enter');
+      assert.equal(await page.evaluate(()=>window.remoteClicks.length),count+1,'third Enter answers exactly once');
+      assert.ok(await page.locator('.opt').count()>0,'remains in the round');
+      await press(461);
+      await page.waitForTimeout(80);
       // Navigate away and back before opening a game, proving arrows use keyCode.
       await press(39);
       assert.ok(!(await isFocused('.tile[data-g="0"]')),'numeric Right moves focus');

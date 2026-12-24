@@ -80,7 +80,7 @@ h2.ttl{font-weight:900;font-size:clamp(24px,4.5vw,36px);margin:0;flex:1;line-hei
 .tile.gar .pic{gap:2px}
 .tile .bar{height:12px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}
 .tile .bar i{display:block;height:100%;background:var(--ok);border-radius:99px}
-.langs{display:flex;gap:8px;margin:-4px 0 14px}.langs button{min-height:44px;padding:8px 18px;border-radius:999px;background:var(--card);font-weight:900;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}.langs button[aria-pressed=true]{background:var(--accent);color:#fff}
+.langs{display:flex;gap:8px;margin:-4px 0 14px}.langs button{min-height:44px;padding:8px 18px;border-radius:999px;background:var(--card);font-weight:900;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}.langs button[aria-pressed=true]{background:#c92d23;color:#fff}
 .note{margin-top:18px;font-size:15px;opacity:.8}
 /* map */
 .mapbox{background:var(--sky);border-radius:28px;padding:18px clamp(8px,2vw,18px);display:flex;flex-direction:column;gap:22px;margin-bottom:18px}
@@ -923,15 +923,29 @@ function gameCommand(key){
     const cost=forward+across*3;if(cost<best){best=cost;next=b}}
   if(next)next.focus();return true;
 }
-// Old TV remotes may expose only numeric key codes. Keep the browser's
-// native Enter/Space activation when a real key is present.
-const remoteKeys={13:'Enter',27:'Escape',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',461:'Escape',10009:'Escape'};
-const remoteAliases={Left:'ArrowLeft',Up:'ArrowUp',Right:'ArrowRight',Down:'ArrowDown',Esc:'Escape',GoBack:'Escape',BrowserBack:'Escape',Spacebar:' '};
+// The portal can normalize a numeric OK to Enter without generating a click.
+// On a TV use one activation path, whether or not the key was normalized.
+const remoteKeys={13:'Enter',23:'Enter',27:'Escape',32:' ',37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',461:'Escape',10009:'Escape'};
+const remoteAliases={OK:'Enter',Accept:'Enter',Left:'ArrowLeft',Up:'ArrowUp',Right:'ArrowRight',Down:'ArrowDown',Esc:'Escape',GoBack:'Escape',BrowserBack:'Escape',Spacebar:' '};
 function numericRemoteKey(e){return !e.key||e.key==='Unidentified'||/^U\+/.test(e.key)}
 function remoteKey(e){return numericRemoteKey(e)?remoteKeys[e.keyCode||e.which]:remoteAliases[e.key]||e.key}
+let okHeld=false;
+function releaseOK(){okHeld=false}
+addEventListener('blur',releaseOK);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseOK()});
+addEventListener('keyup',e=>{if(remoteKey(e)==='Enter')releaseOK()},true);
 // Capture held keys before the host's own TV Back handler can turn a repeat into an exit.
 addEventListener('keydown',e=>{
   const key=remoteKey(e);
+  const active=document.activeElement;
+  if(key==='Enter'&&document.documentElement.getAttribute('data-ft-device')==='tv'&&
+     (okHeld||active===document.body||active&&active.tagName==='BUTTON'&&app.contains(active))){
+    e.preventDefault();e.stopImmediatePropagation();
+    const activate=!okHeld&&!e.repeat;okHeld=true;
+    if(active===document.body)focusTVAction();
+    else if(activate)gameCommand(key);
+    return;
+  }
   if(e.repeat&&(key==='Enter'||key===' '||key==='Escape')){e.preventDefault();e.stopImmediatePropagation()}
 },true);
 addEventListener('keydown',e=>{
@@ -948,10 +962,30 @@ function pollPad(){if(!padActive)return;const pad=[...(navigator.getGamepads?.()
 }
 addEventListener('gamepadconnected',()=>{if(!padActive){padActive=true;pollPad()}});
 addEventListener('gamepaddisconnected',()=>{padActive=false;padPrevious=''});
-function kfocus(sel){if(kfSel===null)gameDelay(()=>{const s=kfSel;kfSel=null;
-  if(!kb&&document.documentElement.getAttribute('data-ft-device')!=='tv')return;
-  const a=document.activeElement;if(a&&a!==document.body&&document.contains(a))return;
-  const el=app.querySelector(s);if(el)el.focus()},0);kfSel=sel}
+function focusTVAction(){
+  if(document.documentElement.getAttribute('data-ft-device')!=='tv'||document.activeElement!==document.body)return;
+  const target=app.querySelector('[data-ft-initial-focus]:not(:disabled)');
+  if(target)target.focus();
+}
+// A cross-origin launcher may only grant focus after the first render.
+addEventListener('focus',()=>{
+  if(document.documentElement.getAttribute('data-ft-device')!=='tv')return;
+  setTimeout(focusTVAction,0);
+  setTimeout(focusTVAction,120);
+});
+function kfocus(sel){
+  const previous=app.querySelector('[data-ft-initial-focus]');
+  if(previous)previous.removeAttribute('data-ft-initial-focus');
+  const target=app.querySelector(sel);
+  if(target)target.setAttribute('data-ft-initial-focus','');
+  if(kfSel===null)gameDelay(()=>{
+    const s=kfSel;kfSel=null;
+    if(!kb&&document.documentElement.getAttribute('data-ft-device')!=='tv')return;
+    const a=document.activeElement;if(a&&a!==document.body&&document.contains(a))return;
+    const el=app.querySelector(s);if(el)el.focus();
+  },0);
+  kfSel=sel;
+}
 const soundBtn=()=>`<button class="ibtn${sound?'':' off'}" id="snd" aria-label="${sound?t().soundOff:t().soundOn}">${ICON.sound}</button>`;
 const homeBtn=()=>`<button class="ibtn" id="home" aria-label="${t().home}">${ICON.home}</button>`;
 const vk=k=>{const [ty,ck]=k.split('_');return veh(ty,C(ck))};
