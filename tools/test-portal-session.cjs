@@ -100,11 +100,13 @@ const place=()=>{const t=document.querySelector('#app>header,#app>.top');if(t&&b
     await a.context.close();
 
     // Device B has its own progress. Both are kept, on the device and in the cloud.
-    const own = { lv: { shadow: 3 }, garage: ['bus_blue'], gold: 0, st: { shadow: { 1: 3, 2: 1 } }, ach: ['first'] };
+    // The prize of device A is random: device B must own a different car.
+    const own = { lv: { shadow: 3 }, garage: [saved.garage[0] === 'bus_blue' ? 'car_red' : 'bus_blue'], gold: 0, st: { shadow: { 1: 3, 2: 1 } }, ach: ['first'] };
     const b = await device({ mm2: JSON.stringify(own) }, saved);
     await b.g.locator('.tile[data-g="0"] .lvl', { hasText: '2' }).waitFor();
     assert.equal(await b.g.locator('.tile[data-g="1"] .lvl').textContent(), '3');
-    await b.until(() => b.page.evaluate(() => cloud.lv.shadow === 3 && cloud.lv.color === 2 && cloud.garage.length === 2), 'merged save');
+    await b.until(() => b.page.evaluate(() => cloud.lv.shadow === 3 && cloud.lv.color === 2 && cloud.garage.length === 2), 'merged save')
+      .catch(async e => { e.message += ': ' + JSON.stringify({ own, saved, cloud: await b.page.evaluate(() => cloud) }); throw e; });
     // On the home screen the house leaves at once.
     await b.g.locator('#ft-native-home').tap();
     await b.until(async () => (await b.types()).includes('portal.home'), 'exit');

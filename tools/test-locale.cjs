@@ -49,6 +49,17 @@ const titles={kk:'Ақылды көліктер',ru:'Машинки-умники
       assert.equal(await page.locator('html').getAttribute('lang'),expected,query);
       assert.equal(await page.title(),titles[expected]);
       assert.equal(await page.locator('[data-lang="'+expected+'"]').getAttribute('aria-pressed'),'true');
+      await page.setViewportSize({width:320,height:568});
+      const contrast=await page.locator('.langs [aria-pressed="true"]').evaluate(button=>{
+        const luminance=color=>color.match(/[0-9]+/g).slice(0,3).reduce((sum,channel,i)=>{
+          const c=Number(channel)/255;
+          return sum+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4);
+        },0);
+        const style=getComputedStyle(button),fg=luminance(style.color),bg=luminance(style.backgroundColor);
+        return (Math.max(fg,bg)+.05)/(Math.min(fg,bg)+.05);
+      });
+      assert.ok(contrast>=4.5,'selected language '+expected+' has contrast '+contrast);
+      await page.setViewportSize(query.includes('tv')?{width:1280,height:720}:{width:390,height:844});
       assert.equal(await page.evaluate(()=>localStorage.getItem('mm-lang')),saved);
       const progress=await page.evaluate(()=>localStorage.getItem('mm2'));
       await page.locator('.tile[data-g="0"]').click();
