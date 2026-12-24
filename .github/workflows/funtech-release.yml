@@ -8,7 +8,7 @@ on:
     inputs:
       target:
         type: choice
-        options: [production, staging, rollback]
+        options: [production, staging, rollback, check]
         default: production
       revision:
         description: Commit SHA of a previous verified release (rollback only)
@@ -22,12 +22,15 @@ concurrency:
 env:
   CLOUDFLARE_ACCOUNT_ID: 77639f2ffb62f40790d3f4f0641b96ff
 jobs:
-  release:
+  branch-check:
+    if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+    # The untrusted public pull request only runs on a standard GitHub-hosted VM.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ inputs.target == 'rollback' && inputs.revision || github.sha }}
       - name: Verify release revision
@@ -54,11 +57,87 @@ jobs:
         run: node tools/funtech-legacy-build.mjs dist
       - name: Release identity
         run: node tools/funtech-release.mjs dist clever-cars
-      - name: Install browser
-        if: github.event_name != 'pull_request'
+
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && inputs.target == 'check'
+    runs-on: studio-clever-cars-release
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.target == 'rollback' && inputs.revision || github.sha }}
+      - name: Verify release revision
+        env:
+          TARGET: ${{ inputs.target }}
+          REVISION: ${{ inputs.revision }}
         run: |
-          npm install --no-save --no-package-lock playwright
-          npx playwright install --with-deps chromium
+          if [ "$TARGET" = rollback ]; then
+            [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]] || { echo "Use a full verified commit SHA"; exit 1; }
+            git merge-base --is-ancestor "$REVISION" origin/main
+            test -f tools/funtech-portal-smoke.mjs
+          fi
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Dependencies
+        run: if [ -f package-lock.json ]; then npm ci --ignore-scripts --no-audit --no-fund; fi
+      - name: Tests
+        run: node tools/voice-lines.mjs --check
+      - name: Build
+        run: mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects _headers dist/
+      - name: Legacy TV build
+        run: node tools/funtech-legacy-build.mjs dist
+      - name: Release identity
+        run: node tools/funtech-release.mjs dist clever-cars
+      - name: Use pinned Playwright and Chromium on Studio
+        run: game-browser
+      - name: Test gameplay and progress
+        if: github.event_name != 'pull_request'
+        run: node tools/test-gameplay.cjs dist
+      - name: Verify recovery, round lifecycle and launch language
+        if: github.event_name != 'pull_request' && inputs.target != 'rollback'
+        run: |
+          node tools/test-progress-recovery.cjs dist
+          node tools/test-round-lifecycle.cjs dist
+          node tools/test-locale.cjs dist
+          node tools/test-numeric-remote.cjs dist
+          node tools/test-numeric-remote.cjs dist --modern
+      - run: /opt/tooling/node_modules/.bin/wrangler deploy --dry-run --config wrangler.stage.jsonc
+      - run: /opt/tooling/node_modules/.bin/wrangler deploy --dry-run --config wrangler.jsonc
+
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["production","staging","rollback"]'), inputs.target)))
+    runs-on: studio-clever-cars-release
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.target == 'rollback' && inputs.revision || github.sha }}
+      - name: Verify release revision
+        env:
+          TARGET: ${{ inputs.target }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [ "$TARGET" = rollback ]; then
+            [[ "$REVISION" =~ ^[a-f0-9]{40}$ ]] || { echo "Use a full verified commit SHA"; exit 1; }
+            git merge-base --is-ancestor "$REVISION" origin/main
+            test -f tools/funtech-portal-smoke.mjs
+          fi
+          echo "RELEASE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Dependencies
+        run: if [ -f package-lock.json ]; then npm ci --ignore-scripts --no-audit --no-fund; fi
+      - name: Tests
+        run: node tools/voice-lines.mjs --check
+      - name: Build
+        run: mkdir -p dist && cp -R index.html cover.webp covers fonts funtech.json img voice manifest.webmanifest pwa.js sw.js pwa-icons _redirects _headers dist/
+      - name: Legacy TV build
+        run: node tools/funtech-legacy-build.mjs dist
+      - name: Release identity
+        run: node tools/funtech-release.mjs dist clever-cars
+      - name: Use pinned Playwright and Chromium on Studio
+        run: game-browser
       - name: Test gameplay and progress
         if: github.event_name != 'pull_request'
         run: node tools/test-gameplay.cjs dist
